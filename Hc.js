@@ -1083,7 +1083,7 @@ async function Hc(hc, m, db) {
         const adaAudioReply = isQuoted && /audio/.test(quotedType) && /image|video/.test(type);
         const adaVideo = /video/.test(quotedType);
         if (!adaAudioReply && !adaVideo) {
-          return reply(`Cara pakai ${prefix + command}:\n1. Kirim/reply video BERSUARA dengan caption ${prefix + command}\n2. Reply audio dengan gambar/video + caption ${prefix + command}\n\nVideo maks 5 detik, audio maks 10 detik`);
+          return reply(`Cara pakai ${prefix + command}:\n1. Kirim/reply video BERSUARA dengan caption ${prefix + command}\n2. Reply audio dengan gambar/video + caption ${prefix + command}\n\nVideo maks 30 detik, audio maks 40 detik`);
         }
         await react('⏳');
         try {
