@@ -33,6 +33,8 @@
 - Terimakasih telah mengunjungi repositori ini.
 - Jangan mengkloning bot ini di malam hari kerena di malam hari owner sedang melakukan perubahan code. code yang di kloning kemungkinan code yang error.
 
+- Tidak ada bot WhatsApp yang benar-benar aman jadi gunakan lah bot ini dengan hati-hati dan bijak. jangan terlalu banyak bergabung ke grup WhatsApp kerena resiko kena ban tinggi, jangan  spam bot, ingat bot hanya lah alat bantu bukan mainan.
+
 # Run ⬇️
 
 	yarn install or npm install
@@ -48,6 +50,7 @@
 	pkg install ffmpeg
 	pkg install imagemagick
 	pkg install python ffmpeg
+	pkg install yt-dlp ffmpeg python
 	
 # Install via npm 📦
 

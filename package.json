@@ -1,6 +1,6 @@
 {
   "name": "Hc-bot-master_v2",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "MLP Themed WhatsApp Bot Using Lib Baileys Multi Device",
   "keywords": [
     "multi-device",
@@ -60,6 +60,7 @@
     "moment-timezone": "^0.5.43",
     "awesome-phonenumber": "^6.8.0",
     "@google/generative-ai": "^0.24.1",
-    "@whiskeysockets/baileys": "7.0.0-rc13"
+    "@whiskeysockets/baileys": "7.0.0-rc13",
+    "ytdl-core": "npm:@distube/ytdl-core@latest"
   }
 }

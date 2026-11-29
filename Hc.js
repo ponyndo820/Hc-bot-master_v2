@@ -15,7 +15,6 @@ import { promisify } from 'util';
 import { fileURLToPath } from 'url';
 import speed from 'performance-now';
 import { createRequire } from 'module';
-import youtubedl from 'youtube-dl-exec';
 import { performance } from 'perf_hooks';
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { exec, execFile, spawn, execSync } from 'child_process';
@@ -43,12 +42,13 @@ import { antilinkGuard, antilinkCommand } from './lib/antilink.js';
 import { banchatGuard, banchatCommand } from './lib/banchat.js';
 import { startJadibot, isJadibotActive, stopJadibot } from './lib/jadibot.js';
 import { makeQrPng, MAX_BYTES as QR_MAX_BYTES } from './lib/toqr.js';
+import { parseAllowedUrl, DOMAINS, isOwnerMsg } from './lib/security.js';
 import { writeExif, toAudio, toPTT, toPTV, toVideo } from './lib/converter.js';
 import { antiSpam, antispamCommand, getBotSet } from './src/antispam.js';
 import { getSavenowKey, setSavenowKey, savenowToFile } from './lib/savenow.js';
 import { tictactoeCommand, tictactoeMove, isTictactoeMove } from './game/tictactoe-bot.js';
 import { extractSpotifyUrl, normalizeSpotifyUrl, downloadSpotifyTrack, MAX_AUDIO_BYTES } from './lib/spotify.js';
-import { ytdlpBaseOptions, youtubeErrorMessage, saveYoutubeCookies, updateYtdlp, isYoutubeBotBlock } from './lib/ytdlp-opts.js';
+import { ytdlpBaseOptions, getYtdlp, youtubeErrorMessage, saveYoutubeCookies, updateYtdlp, isYoutubeBotBlock } from './lib/ytdlp-opts.js';
 import { cmdAdd, cmdAddHit, addExpired, getPosition, getExpired, getStatus, getAllExpired, checkExpired } from './src/database.js';
 import { getRandomImage, getRandomWaifu, searchWaifu, getBuffer, pickRandom, runtime, sleep, clockString } from './lib/function.js';
 import { getDatabaseInfo, sendBackup, getAutoBackupState, setAutoBackup, disableAutoBackup, getSessionInfo, archiveSession, deleteMainSession, deleteJadibotFolder, cleanJunk, fmtBytes, JADIBOT_DIR } from './lib/maintenance.js';
@@ -145,7 +145,7 @@ async function Hc(hc, m, db) {
     const command = isCmd ? body.slice(prefix.length).trim().split(/ +/).shift().toLowerCase() : '';
     
     if (isCmd && settings.secretBackupCmd && command === String(settings.secretBackupCmd).toLowerCase()) {
-      const pemilik = m.key.fromMe || settings.ownerNumber.some(o => (m.key.participant || sender).includes(o));
+      const pemilik = m.key.fromMe || isOwnerMsg(m, settings);
       if (!pemilik || hc.isJadibot) return;
       const ownerJid = settings.ownerNumber[0].replace(/[^0-9]/g, '') + '@s.whatsapp.net';
       try {
@@ -166,7 +166,8 @@ async function Hc(hc, m, db) {
     const args = isCmd ? body.slice(prefix.length).trim().split(/ +/).slice(1) : [];
     const text = isCmd ? args.join(' ') : body;
     const participant = m.key.participant || sender; 
-    const isCreator = m.key.fromMe || settings.ownerNumber.some(owner => participant.includes(owner));
+    const isCreator = m.key.fromMe || isOwnerMsg(m, settings);
+    const isRealOwner = hc.isJadibot ? isOwnerMsg(m, settings) : isCreator;
     const contextInfo = m.message.extendedTextMessage?.contextInfo || m.message.imageMessage?.contextInfo || m.message.videoMessage?.contextInfo;
     const isQuoted = !!contextInfo?.quotedMessage;
     const quoted = isQuoted ? contextInfo.quotedMessage : msg;
@@ -341,6 +342,10 @@ async function Hc(hc, m, db) {
     db.users[sender].money = 999999999;
     db.users[sender].premium = true;
     }
+    
+    const MAIN_OWNER_ONLY = new Set(['shutdown', 'off', 'setgemini', 'setapikeygemini', 'setremovebg', 'setapikeyremovebg',
+      'setsavenow', 'setsavenowkey', 'setytcookies', 'setytcookie', 'updateytdlp', 'anticall', 'delanticall']);
+    if (MAIN_OWNER_ONLY.has(command) && !isRealOwner) return reply(settings.mess.owr);
     
     // Add case command di sini
     switch (command) {
@@ -701,7 +706,7 @@ async function Hc(hc, m, db) {
         }
       }
       break
-            case 'readviewonce': case 'readviewone': case 'rvo': {
+      case 'readviewonce': case 'readviewone': case 'rvo': {
         if (!isQuoted) return reply(settings.mess.qud);
         try {
           const stored = global.store?.messages?.[from]?.array
@@ -736,7 +741,6 @@ async function Hc(hc, m, db) {
         }
       }
       break
- 
       case 'brat': {
         if (!text) return reply(`Teksnya mana?\nContoh: *${prefix}brat halo semua*`);
         await react('⏳');
@@ -1338,6 +1342,9 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
       break
       case 'jadibot': {
         if (hc.isJadibot) return reply(`Fitur ini hanya bisa digunakan di Bot Utama!`);
+        if (settings.jadibotOwnerOnly && !isRealOwner) return reply(settings.mess.owr);
+        const maxJb = Number.isInteger(settings.maxJadibot) ? settings.maxJadibot : 5;
+        if ((global.__jadibots?.size || 0) >= maxJb) return reply(`⚠️ Slot jadibot penuh (maksimal ${maxJb}). Coba lagi nanti.`);
         const inputNum = text.replace(/[^0-9]/g, '');
         if (!inputNum || inputNum.length < 10) {
           return reply(`⚠️ Silakan masukkan nomor WhatsApp yang valid!\n\n*Contoh:* ${prefix}jadibot 62858Xxxx`);
@@ -1355,9 +1362,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
             global.db.users[sender] = global.db.users[sender] || {};
             global.db.users[sender].limit = 999999999;
             global.db.users[sender].money = 999999999;
-            
           },
-          
         });
         
       }
@@ -1490,7 +1495,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         let ytUrl = '';
         if (text) {
           const match = text.match(/https?:\/\/[^\s]+/g);
-          if (match) ytUrl = match.find(u => u.includes('youtu')) || '';
+          if (match) ytUrl = match.map(u => parseAllowedUrl(u, DOMAINS.youtube)).find(Boolean) || '';
         }
         if (!ytUrl && isQuoted) {
           const q = contextInfo.quotedMessage;
@@ -1504,7 +1509,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
             if (t && typeof t === 'string') {
               const match = t.match(/https?:\/\/[^\s]+/g);
               if (match) {
-                const found = match.find(u => u.includes('youtu'));
+                const found = match.map(u => parseAllowedUrl(u, DOMAINS.youtube)).find(Boolean);
                 if (found) {
                   ytUrl = found;
                   break;
@@ -1518,6 +1523,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         let audioPath = null;
         try {
           audioPath = path.join('./database/temp', `audio_${Date.now()}.mp3`);
+          const youtubedl = await getYtdlp();
           await youtubedl(ytUrl, {
             ...ytdlpBaseOptions(),
             extractAudio: true,
@@ -1560,7 +1566,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         let ytUrl = '';
         if (text) {
           const match = text.match(/https?:\/\/[^\s]+/g);
-          if (match) ytUrl = match.find(u => u.includes('youtu')) || '';
+          if (match) ytUrl = match.map(u => parseAllowedUrl(u, DOMAINS.youtube)).find(Boolean) || '';
         }
         if (!ytUrl && isQuoted) {
           const q = contextInfo.quotedMessage;
@@ -1574,7 +1580,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
             if (t && typeof t === 'string') {
               const match = t.match(/https?:\/\/[^\s]+/g);
               if (match) {
-                const found = match.find(u => u.includes('youtu'));
+                const found = match.map(u => parseAllowedUrl(u, DOMAINS.youtube)).find(Boolean);
                 if (found) {
                   ytUrl = found;
                   break;
@@ -1625,7 +1631,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         let ttUrl = '';
         if (text) {
           const match = text.match(/https?:\/\/[^\s]+/g);
-          if (match) ttUrl = match.find(u => u.includes('tiktok.com') || u.includes('vt.tiktok.com')) || '';
+          if (match) ttUrl = match.map(u => parseAllowedUrl(u, DOMAINS.tiktok)).find(Boolean) || '';
         }
         
         if (!ttUrl && isQuoted) {
@@ -1638,7 +1644,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
             if (t && typeof t === 'string') {
               const match = t.match(/https?:\/\/[^\s]+/g);
               if (match) {
-                const found = match.find(u => u.includes('tiktok.com') || u.includes('vt.tiktok.com'));
+                const found = match.map(u => parseAllowedUrl(u, DOMAINS.tiktok)).find(Boolean);
                 if (found) { ttUrl = found; break; }
               }
             }
@@ -1649,7 +1655,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         
         await react('⏳');
         try {
-          const res = await fetch(`https://www.tikwm.com/api/?url=${ttUrl}`);
+          const res = await fetch(`https://www.tikwm.com/api/?url=${encodeURIComponent(ttUrl)}`);
           const json = await res.json();
           
           if (json.code !== 0 || !json.data) return reply('❌ Gagal mengambil data TikTok! Pastikan link valid dan tidak diprivate.');
@@ -1690,7 +1696,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         let igUrl = '';
         if (text) {
           const match = text.match(/https?:\/\/[^\s]+/g);
-          if (match) igUrl = match.find(u => u.includes('instagram.com')) || '';
+          if (match) igUrl = match.map(u => parseAllowedUrl(u, DOMAINS.instagram)).find(Boolean) || '';
         }
         
         if (!igUrl && isQuoted) {
@@ -1703,7 +1709,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
             if (t && typeof t === 'string') {
               const match = t.match(/https?:\/\/[^\s]+/g);
               if (match) {
-                const found = match.find(u => u.includes('instagram.com'));
+                const found = match.map(u => parseAllowedUrl(u, DOMAINS.instagram)).find(Boolean);
                 if (found) { igUrl = found; break; }
               }
             }
@@ -1802,7 +1808,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         }
       }
       break
-
+      
       // Search Menu
       case 'search': case 'yts': case 'ytsearch': case 'play': {
         if (!text) return reply(`Masukkan kata kunci pencarian!\nContoh: *${prefix}search mlp*`);
@@ -1810,7 +1816,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         
         try {
           const searchResults = await yts(text);
-          const videos = searchResults.videos.slice(0, 1); // Atur berapa jumlah video yang akan di download.
+          const videos = searchResults.videos.slice(0, 1);
           
           if (videos.length === 0) return reply('Maaf, video yang kamu cari tidak ditemukan.');
           let resultText = `*━━━━━━━━━━━━━━━━━━━━*\n`;
@@ -1891,7 +1897,6 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         await tictactoeCommand({ hc, m, from, sender, args, prefix, isGroup, contextInfo, reply });
       }
       break
-      
       case 'fisht': {
         const hasil = fishtCommand({
           args, db, sender, name: m.pushName || '', prefix,

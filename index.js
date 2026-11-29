@@ -15,11 +15,12 @@ import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCac
 
 import { Hc } from './Hc.js';
 import settings from './settings.js';
+import { server, PORT } from './src/server.js';
 import { restoreJadibots } from './lib/jadibot.js';
-import { printMessageLog } from './lib/function.js';
 import { initAutoBackup } from './lib/maintenance.js';
 import { handleGroupParticipants } from './lib/welcome.js';
 import { dataBase, cmdDel, checkStatus } from './src/database.js';
+import { printMessageLog, assertInstalled } from './lib/function.js';
 
 const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
 const question = (text) => new Promise((resolve) => rl.question(text, resolve));
@@ -46,6 +47,8 @@ const store = simpleStore;
 global.store = store;
 
 function displaySystemInfo() {
+  assertInstalled(process.platform === 'win32' ? 'where ffmpeg' : 'command -v ffmpeg', 'FFmpeg', 0);
+  
     console.log(chalk.red.bold(`
     ██╗  ██╗ ██████╗          ██████╗  ██████╗ ████████╗
     ██║  ██║██╔════╝          ██╔══██╗██╔═══██╗╚══██╔══╝
@@ -57,6 +60,30 @@ function displaySystemInfo() {
     │                  By Heart candy                  │
     └──────────────────────────────────────────────────┘
     `));
+    console.log(chalk.greenBright('✅  Semua dependensi eksternal terpenuhi'));
+    
+    const MiB = (b) => (b / 1024 / 1024).toFixed(0);
+    const baca = (file) => { try { return JSON.parse(fs.readFileSync(new URL(file, import.meta.url), 'utf8')); } catch { return {}; } };
+    const user = (() => { try { return os.userInfo().username; } catch { return process.env.USER || process.env.USERNAME || 'unknown'; } })();
+    const batasRam = (() => {
+        for (const f of ['/sys/fs/cgroup/memory.max', '/sys/fs/cgroup/memory/memory.limit_in_bytes']) {
+            try { const v = Number(fs.readFileSync(f, 'utf8').trim()); if (v > 0 && v < os.totalmem()) return v; } catch {}
+        }
+        return null;
+    })();
+    const print = (label, value) => console.log(chalk.red.bold('║ ') + chalk.cyan(label.padEnd(15)) + value);
+    console.log(chalk.red.bold(`╔═════[${chalk.cyan(user)}@${chalk.cyan(os.hostname())}]═════`));
+    print('OS', `${os.platform()} ${os.release()} ${os.arch()}`);
+    print('Uptime', `${Math.floor(os.uptime() / 3600)} h ${Math.floor((os.uptime() % 3600) / 60)} m`);
+    print('Shell', process.env.SHELL || process.env.COMSPEC || 'unknown');
+    print('CPU', os.cpus()[0]?.model.trim() || 'unknown');
+    print('Memory', `${MiB(os.freemem())} MiB / ${MiB(os.totalmem())} MiB`);
+    print('Bot RSS', `${MiB(process.memoryUsage().rss)} MiB` + (batasRam ? ` (batas container ${MiB(batasRam)} MiB)` : ''));
+    print('Script version', `v${baca('./package.json').version || '?'}`);
+    print('Node.js', process.version);
+    print('Baileys', `v${baca('./node_modules/@whiskeysockets/baileys/package.json').version || '?'}`);
+    print('Date & Time', new Date().toLocaleString('en-US', { timeZone: 'Asia/Jakarta', hour12: false }));
+    console.log(chalk.red.bold('╚' + '═'.repeat(30)));
 }
 
 async function startHcbot() {
@@ -126,7 +153,7 @@ async function startHcbot() {
       
       await new Promise((resolve) => setTimeout(resolve, 3000));
       const code = await hc.requestPairingCode(phoneNumber.replace(/[^0-9]/g, ''));
-      console.log(chalk.green.bold(`\n=======================================\n[INI CODE PAIRING KAMU SAYANG]: ${code}\n=======================================\n`));
+      console.log(chalk.green.bold(`\n|============================|\n[INI CODE PAIRING KAMU SAYANG]: ${code}\n|============================|\n`));
     } else {
       console.log(chalk.yellowBright('[SYSTEM] Mode QR Code aktif. silahkan scan QR Code yang muncul di terminal.'));
     }
@@ -143,9 +170,6 @@ async function startHcbot() {
     if (connection === 'close') {
       const reason = lastDisconnect?.error?.output?.statusCode
       const hapusSesi = () => fs.rmSync(process.env.SESSION_DIR || './sessions', { recursive: true, force: true })
-      
-      // const hapusSesi = () => fs.rmSync('./sessions', { recursive: true, force: true })
-      
       const sambungUlang = () => setTimeout(startHcbot, 3000)
       if (reason === DisconnectReason.connectionLost || reason === DisconnectReason.timedOut) {
         console.log(chalk.yellowBright('[SYSTEM] Koneksi Terputus / Waktu Habis, Mencoba Menyambung Kembali...'));
@@ -198,7 +222,6 @@ async function startHcbot() {
       if (!global._resetInterval) {
         const resetLimit = async () => {
           try {
-            // Premium hadiah jackpot fisht: cabut otomatis saat masa berlaku habis
             const nowMs = Date.now();
             for (const u of Object.values(global.db?.users || {})) {
               if (u && typeof u === 'object' && u.premiumUntil && u.premiumUntil <= nowMs) {
@@ -278,3 +301,6 @@ async function startHcbot() {
 
 displaySystemInfo();
 startHcbot();
+
+server.on('error', (e) => console.log(chalk.yellow(`[SERVER] Tidak bisa listen di port ${PORT}: ${e.message}`)));
+server.listen(PORT, () => console.log(chalk.green(`[SERVER] App listened on port ${PORT}`)));
