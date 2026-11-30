@@ -407,16 +407,13 @@ async function Hc(hc, m, db) {
         }
       }
       break
-      case 'anticall': {
-      	if (!isCreator) return reply(settings.mess.owr);
-      	global.anticall = true;
-      	reply('Fitur Anti-Call berhasil *diaktifkan*. Bot akan menolak panggilan secara otomatis.');
-      }
-      break
-      case 'delanticall': {
-      	if (!isCreator) return reply(settings.mess.owr);
-      	global.anticall = false;
-      	reply('Fitur Anti-Call berhasil *dimatikan*. Bot dapat menerima panggilan lagi.');
+      case 'anticall': case 'delanticall': {
+        if (!m.key.fromMe && !isRealOwner) return reply(settings.mess.owr);
+        
+        db.anticall = db.anticall || {};
+        db.anticall[botNumber] = command === 'anticall';
+        
+        reply(command === 'anticall'? 'Fitur Anti-Call berhasil *diaktifkan*. Bot akan menolak panggilan secara otomatis.' : 'Fitur Anti-Call berhasil *dimatikan*. Bot dapat menerima panggilan lagi.');
       }
       break
       case 'setremovebg': case 'setapikeyremovebg': {

@@ -17,6 +17,7 @@ import { Hc } from './Hc.js';
 import settings from './settings.js';
 import { server, PORT } from './src/server.js';
 import { restoreJadibots } from './lib/jadibot.js';
+import { registerAnticall } from './lib/anticall.js';
 import { initAutoBackup } from './lib/maintenance.js';
 import { handleGroupParticipants } from './lib/welcome.js';
 import { dataBase, cmdDel, checkStatus } from './src/database.js';
@@ -252,23 +253,7 @@ async function startHcbot() {
     }
   });
   
-  hc.ev.on('call', async (calls) => {
-      if (!global.anticall) return;
-      for (const call of calls) {
-          if (call.status === 'offer') {
-              const caller = call.from;
-              const ownerNumber = settings.ownerNumber[0]; 
-              const ownerJid = ownerNumber + "@s.whatsapp.net";
-              await hc.rejectCall(call.id, call.from).catch(() => {});
-              const teksPesan = `Saat tidak dapat menerima panggilan jika @${caller.split('@')[0]} membutuhkan bantua, segera hubungi owner @${ownerNumber}`;
-              
-              await hc.sendMessage(caller, {
-                  text: teksPesan,
-                  mentions: [caller, ownerJid] 
-              });
-          }
-      }
-  });
+  registerAnticall(hc);
 
   hc.ev.on('messages.upsert', async (chatUpdate) => {
     try {
