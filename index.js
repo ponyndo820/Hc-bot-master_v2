@@ -145,6 +145,7 @@ async function startHcbot() {
   
   store.bind(hc.ev);
 
+  let nomorPairing = null;
   if (!hc.authState.creds.registered) {
     if (settings.pairing_code) {
       let phoneNumber = process.env.PHONE_NUMBER;
@@ -152,9 +153,7 @@ async function startHcbot() {
         phoneNumber = await question(chalk.magenta('Masukin nomor bot Kamu disini ya sayang (contoh: 628xxx): '));
       }
       
-      await new Promise((resolve) => setTimeout(resolve, 3000));
-      const code = await hc.requestPairingCode(phoneNumber.replace(/[^0-9]/g, ''));
-      console.log(chalk.green.bold(`\n|============================|\n[INI CODE PAIRING KAMU SAYANG]: ${code}\n|============================|\n`));
+      nomorPairing = phoneNumber.replace(/[^0-9]/g, '');
     } else {
       console.log(chalk.yellowBright('[SYSTEM] Mode QR Code aktif. silahkan scan QR Code yang muncul di terminal.'));
     }
@@ -162,7 +161,12 @@ async function startHcbot() {
   hc.ev.on('creds.update', saveCreds);
   hc.ev.on('connection.update', (update) => {
     const { connection, lastDisconnect, qr } = update;
-    
+        if (qr && nomorPairing && !hc.authState.creds.registered && !hc._kodeDiminta) {
+      hc._kodeDiminta = true;
+      hc.requestPairingCode(nomorPairing)
+        .then((code) => console.log(chalk.green.bold(`\n|============================|\n[INI CODE PAIRING KAMU SAYANG]: ${code}\n|============================|\n`)))
+        .catch((e) => console.log(chalk.red('[SYSTEM] Gagal meminta kode pairing:'), e.message));
+    }
     if (qr && !settings.pairing_code) {
       console.log(chalk.yellow('[SYSTEM] Memuat QR Code, silahkan scan...'));
       qrcode.generate(qr, { small: true });
