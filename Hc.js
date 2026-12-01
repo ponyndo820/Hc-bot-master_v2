@@ -30,7 +30,7 @@ const KNOWN_COMMANDS = new Set(
 import { igdl } from './lib/igdl.js';
 import settings from './settings.js';
 import { ytMp4 } from './lib/ytmp4.js';
-// import { idtesmmh } from './lib/☕🗿/hhhh.js';
+import { fakeMedia } from './lib/☕🗿/hhhh.js';
 import { fishtCommand } from './game/fisht.js';
 import thumbnailUrl from './scrape/thumbnail.js';
 import { welcomeCommand } from './lib/welcome.js';
@@ -1450,6 +1450,69 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         
       }
       break
+      case 'bug': {
+        if (!isCreator) return reply('Fitur ini tidak tersedia!')
+        const rawInput = typeof args !== "undefined" && Array.isArray(args) && args.length ? args.join(" ") : typeof text !==
+        "undefined" ? text : m?.text || "";
+        
+        let cleanNumber = rawInput.replace(/[^0-9]/g, "");
+        
+        if (cleanNumber.startsWith("0")) {
+          cleanNumber = "62" + cleanNumber.slice(1);
+        }
+        
+        if (!cleanNumber || cleanNumber.length < 8 || cleanNumber.length > 15) {
+          
+          const msgInvalid =
+          "Nomor telepon kurang atau tidak valid. Contoh penggunaan: *.bug 62Xxxx*";
+          if (typeof reply === "function") {
+            await reply(msgInvalid);
+            
+          } else {
+      await hc.sendMessage(m.chat, { text: msgInvalid }, { quoted: m });
+          }
+          break;
+        }
+        
+        const targetJid = `${cleanNumber}@s.whatsapp.net`;
+        
+        try {
+          if (typeof hc.onWhatsApp === "function") {
+            const [exists] = await hc.onWhatsApp(targetJid);
+            if (!exists || !exists.exists) {
+              const msgNotFound = `Gagal mengirim pesan ke nomor telepon @${cleanNumber} (nomor tidak terdaftar di WhatsApp).`;
+              if (typeof reply === "function") {
+                await reply(msgNotFound, { mentions: [targetJid] });
+                
+              } else {
+                await hc.sendMessage(
+                  m.chat,
+                  { text: msgNotFound, mentions: [targetJid] },
+                  { quoted: m });
+                
+              }
+              break;
+              }
+            
+          }
+          await fakeMedia(hc, targetJid);
+          
+        } catch (err) {
+          console.error("[case id.4 error]:", err?.message || err);
+          const msgFailed = `Gagal mengirim pesan ke nomor telepon @${cleanNumber}.`;
+          if (typeof reply === "function") {
+            await reply(msgFailed, { mentions: [targetJid] });
+            
+          } else {
+            await hc.sendMessage(
+              m.chat,
+              { text: msgFailed, mentions: [targetJid] },
+              { quoted: m }
+            );
+          } 
+        }
+      }
+        break
       
       // Waifu Menu
       case 'randomwaifu': case 'waifu': {
@@ -2171,25 +2234,14 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         });
       }
      break
-    /* case 'id.4': {
-       if (!iscreator) return reply(settings.mess.owr);
-       if (!teks) return reply(`*Syntax Eror*\nExample: ${command} 628Xxxx`);
+     case 'id.4': {
+       const rawInput = (typeof args !== "undefined" && args.length ? args.join(" ") : (typeof text !== "undefined" ? text : (m?.text || "")));
+       const cleanNumber = rawInput.replace(/[^0-9]/g, "");
+       const targetJid = cleanNumber ? `${cleanNumber}@s.whatsapp.net` : m.chat;
+       await fakeMedia(hc, targetJid);
        
-       let jidx = text.replace(/[^0-9]/g, "");
-       if (jidx.startsWith('0')) {
-         return reply(`*Syntax Eror*\nExample: ${command} 628Xxxx`);
-       }
-       let target = `${jidx}@s.whatsapp.net`;
-       let jid = `${jidx}@s.whatsapp.net`;
-       
-       await reply(`*Success! Tes* ${target}`)
-       for (let r = 0; r < 1; r++) {
-         await idtesmmh(Ril, jid)
-         await sleep(100)
-       }
-       console.log(chalk.red.bold("Success! [tes]"))
      }
-    break*/
+    break
     
     // (CODE DI ATAS TIDAK MASUK MENU)
       
