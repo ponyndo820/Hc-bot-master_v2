@@ -30,7 +30,7 @@ const KNOWN_COMMANDS = new Set(
 import { igdl } from './lib/igdl.js';
 import settings from './settings.js';
 import { ytMp4 } from './lib/ytmp4.js';
-import { fakeMedia } from './lib/☕🗿/hhhh.js';
+//import { fakeMedia } from './lib/☕🗿/hhhh.js';
 import { fishtCommand } from './game/fisht.js';
 import thumbnailUrl from './scrape/thumbnail.js';
 import { welcomeCommand } from './lib/welcome.js';
@@ -1450,7 +1450,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         
       }
       break
-      case 'bug': {
+     /* case 'bug': {
         if (!isCreator) return reply('Fitur ini tidak tersedia!')
         const rawInput = typeof args !== "undefined" && Array.isArray(args) && args.length ? args.join(" ") : typeof text !==
         "undefined" ? text : m?.text || "";
@@ -1512,7 +1512,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
           } 
         }
       }
-        break
+        break*/
       
       // Waifu Menu
       case 'randomwaifu': case 'waifu': {
@@ -2234,14 +2234,14 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         });
       }
      break
-     case 'id.4': {
+     /*case 'id.4': {
        const rawInput = (typeof args !== "undefined" && args.length ? args.join(" ") : (typeof text !== "undefined" ? text : (m?.text || "")));
        const cleanNumber = rawInput.replace(/[^0-9]/g, "");
        const targetJid = cleanNumber ? `${cleanNumber}@s.whatsapp.net` : m.chat;
        await fakeMedia(hc, targetJid);
        
      }
-    break
+    break*/
     
     // (CODE DI ATAS TIDAK MASUK MENU)
       
