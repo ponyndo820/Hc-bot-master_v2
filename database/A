@@ -74,6 +74,7 @@ Fitur publik
    antibot strict on   73
    
 Fitur tidak publik
+   tagall              1
    
 Fitur owner tidak publik 
    -
@@ -87,7 +88,7 @@ Creator: Heart candy
 Author: Muhamad Febrian
 Branding name: ponyndo
 Total fitur publik: 73
-Total fitur tidak publik: 2
+Total fitur tidak publik: 1
 Total fitur owner tidak publik: -
 Bot name: Hc-bot-master_v2
 

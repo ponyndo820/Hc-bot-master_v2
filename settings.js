@@ -47,12 +47,14 @@ settings.my = {
 settings.mess = {
   don: "Selesai✅",
   fil: "Yah Gagal ☹️",
-  lim: "Yah limit kamu habis nih😔",
+  gop: "Khusus grup Ya Sayang",
   owr: "Khusus Owner Ya Sayang 😔",
   adm: "Khusus Admin Ya Sayang 😔",
-  qud: "Reply Pesannya ya Sayang ✉️",
-  media: "Kirim medianya ya sayang 📂",
-  priv: "kuhusus Privat Chat Ya Sayang 🔏",
+  lim: "Yah limit kamu habis nih😔",
+  qud: "Reply Pesannya Ya Sayang ✉️",
+  media: "Kirim medianya Ya sayang 📂",
+  priv: "khusus Privat Chat Ya Sayang 🔏",
+  botadm: "Bot harus menjadi admin dulu Ya Sayang",
   fit: "Fitur Ini Belum Tersedia  Untuk publik Ya Sayang 🤔",
 }
 

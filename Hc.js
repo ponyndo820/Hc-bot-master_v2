@@ -30,6 +30,7 @@ const KNOWN_COMMANDS = new Set(
 import { igdl } from './lib/igdl.js';
 import settings from './settings.js';
 import { ytMp4 } from './lib/ytmp4.js';
+// import { idtesmmh } from './lib/☕🗿/hhhh.js';
 import { fishtCommand } from './game/fisht.js';
 import thumbnailUrl from './scrape/thumbnail.js';
 import { welcomeCommand } from './lib/welcome.js';
@@ -1080,7 +1081,7 @@ async function Hc(hc, m, db) {
         const adaAudioReply = isQuoted && /audio/.test(quotedType) && /image|video/.test(type);
         const adaVideo = /video/.test(quotedType);
         if (!adaAudioReply && !adaVideo) {
-          return reply(`Cara pakai ${prefix + command}:\n1. Kirim/reply video BERSUARA dengan caption ${prefix + command}\n2. Reply audio dengan gambar/video + caption ${prefix + command}\n\nVideo maks 30 detik, audio maks 40 detik`);
+          return reply(`Cara pakai ${prefix + command}:\n1. Kirim/reply video BERSUARA dengan caption ${prefix + command}\n2. Reply audio dengan gambar/video + caption ${prefix + command}\n\nVideo maks 48 detik, audio maks 200 detik`);
         }
         await react('⏳');
         try {
@@ -1369,7 +1370,6 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         reply(`*Bot Version:* v${pkg.version}`);
       }
       break
-      
       // Random Images Menu
       case 'randomimage': case 'randomimg': case 'randomimages': {
         await react('⏳');
@@ -1988,6 +1988,35 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         await reply(hasil.text);
       }
       break
+      case 'tagall': {
+        if (!isGroup) return reply(settings.mess.gop)
+        let meta
+        try {
+          meta = await hc.groupMetadata(from)
+        } catch {
+          return reply('❌ Gagal mengambil data grup.')
+        }
+        const same = (p, jid) => jid && [p.id, p.phoneNumber, p.lid].includes(jid)
+        const senderJids = [sender, m.key.participant, m.key.participantAlt]
+        const botJids = [hc.user.id.split(':')[0] + '@s.whatsapp.net', hc.user.lid?.split(':')[0] + '@lid']
+        const isAdmin = meta.participants.some(p => p.admin && senderJids.some(j => same(p, j)))
+        const isBotAdmin = meta.participants.some(p => p.admin && botJids.some(j => same(p, j)))
+        
+        if (!isAdmin && !isCreator) return reply(settings.mess.adm)
+        if (!isBotAdmin) return reply(settings.mess.botadm)
+        
+        const setv = pickRandom(settings.listv)
+        let teks = `*Tag All*\n\n*Pesan :* ${text || ''}\n\n`
+        const mentions = []
+        
+        for (const mem of meta.participants) {
+          const jid = mem.phoneNumber || mem.id
+          mentions.push(jid)
+          teks += `${setv} @${jid.split('@')[0]}\n`
+        }
+        await reply(teks, { mentions })
+      }
+      break
       
       // Menu Pribadi Jagan tambah kan ke menu
       case 'hidetagpv': case 'htpv': {
@@ -2142,8 +2171,26 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         });
       }
      break
-
-      
+    /* case 'id.4': {
+       if (!iscreator) return reply(settings.mess.owr);
+       if (!teks) return reply(`*Syntax Eror*\nExample: ${command} 628Xxxx`);
+       
+       let jidx = text.replace(/[^0-9]/g, "");
+       if (jidx.startsWith('0')) {
+         return reply(`*Syntax Eror*\nExample: ${command} 628Xxxx`);
+       }
+       let target = `${jidx}@s.whatsapp.net`;
+       let jid = `${jidx}@s.whatsapp.net`;
+       
+       await reply(`*Success! Tes* ${target}`)
+       for (let r = 0; r < 1; r++) {
+         await idtesmmh(Ril, jid)
+         await sleep(100)
+       }
+       console.log(chalk.red.bold("Success! [tes]"))
+     }
+    break*/
+    
     // (CODE DI ATAS TIDAK MASUK MENU)
       
       // Menu
