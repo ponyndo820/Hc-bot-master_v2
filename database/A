@@ -76,20 +76,22 @@ Fitur publik
 Fitur tidak publik
    tagall              1
    
-Fitur owner tidak publik 
-   -
+Fitur owner tidak publik
+   premium             1
+   delpremium          2
+   listpremium         3
    
    
 
 logo: Hc
-Version: 2.1.2
+Version: 2.1.3
 npm Version: 2.1.4
 Creator: Heart candy
 Author: Muhamad Febrian
 Branding name: ponyndo
 Total fitur publik: 73
 Total fitur tidak publik: 1
-Total fitur owner tidak publik: -
+Total fitur owner tidak publik: 3
 Bot name: Hc-bot-master_v2
 
 

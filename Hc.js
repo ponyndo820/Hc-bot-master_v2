@@ -30,24 +30,27 @@ const KNOWN_COMMANDS = new Set(
 import { igdl } from './lib/igdl.js';
 import settings from './settings.js';
 import { ytMp4 } from './lib/ytmp4.js';
-//import { fakeMedia } from './lib/☕🗿/hhhh.js';
+import { removeBg } from './lib/removebg.js';
+// import { fakeMedia } from './lib/☕🗿/hhhh.js';
 import { fishtCommand } from './game/fisht.js';
+import { sendAudioSticker } from './lib/saudio.js';
 import thumbnailUrl from './scrape/thumbnail.js';
 import { welcomeCommand } from './lib/welcome.js';
-import { sendAudioSticker } from './lib/saudio.js';
 import { UguuSe, webp2mp4File } from './lib/uploader.js';
 import { GroupUpdate, LoadDataBase } from './src/message.js';
-import { removeBg, setRemoveBgKey } from './lib/removebg.js';
+import { askGemini, isTransientAIError } from './lib/gemini.js';
 import { antibotGuard, antibotCommand } from './lib/antibot.js';
 import { antilinkGuard, antilinkCommand } from './lib/antilink.js';
 import { banchatGuard, banchatCommand } from './lib/banchat.js';
 import { startJadibot, isJadibotActive, stopJadibot } from './lib/jadibot.js';
 import { makeQrPng, MAX_BYTES as QR_MAX_BYTES } from './lib/toqr.js';
-import { parseAllowedUrl, DOMAINS, isOwnerMsg } from './lib/security.js';
+import { parseAllowedUrl, DOMAINS, isOwnerMsg, senderIdentities, userPart } from './lib/security.js';
+import { getViewOnce, toSendContent, hasMediaKey, isViewOnceStub } from './lib/viewonce.js';
 import { writeExif, toAudio, toPTT, toPTV, toVideo } from './lib/converter.js';
 import { antiSpam, antispamCommand, getBotSet } from './src/antispam.js';
 import { getSavenowKey, setSavenowKey, savenowToFile } from './lib/savenow.js';
 import { tictactoeCommand, tictactoeMove, isTictactoeMove } from './game/tictactoe-bot.js';
+import { normalizeNumber, findPremium, addPremium, delPremium, listPremium, applyToUsers, revokeFromUsers, userIsPremium, fmtUntil, premiumInfoText } from './lib/premium.js';
 import { extractSpotifyUrl, normalizeSpotifyUrl, downloadSpotifyTrack, MAX_AUDIO_BYTES } from './lib/spotify.js';
 import { ytdlpBaseOptions, getYtdlp, youtubeErrorMessage, saveYoutubeCookies, updateYtdlp, isYoutubeBotBlock } from './lib/ytdlp-opts.js';
 import { cmdAdd, cmdAddHit, addExpired, getPosition, getExpired, getStatus, getAllExpired, checkExpired } from './src/database.js';
@@ -183,19 +186,23 @@ async function Hc(hc, m, db) {
         if (m.key.id?.startsWith('3EB0') || m.key.id?.startsWith('BAE5') || text.startsWith('❌') || text.startsWith('✅')) return;
         if (text) {
             try {
-                const { GoogleGenerativeAI } = await import('@google/generative-ai');
-                const apiKey = settings.APIKeys;
+              const apiKey = settings.APIKeys;
                 
                 if (!apiKey || apiKey === 'YOUR_API_KEY') {
                     return reply(`⚠️ API Key Gemini belum diatur!\nSilakan atur menggunakan perintah:\n*${prefix}setgemini <YOUR_API_KEY>*`);
                 }
                 
-                const genAI = new GoogleGenerativeAI(apiKey);
-                const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
-                const result = await model.generateContent(text);
-                return await reply(result.response.text());
+                const { text: aiText } = await askGemini(apiKey, text, {
+                    models: settings.geminiModels,
+                    onRetry: ({ model, attempt, status, wait }) =>
+                        console.log(chalk.yellow(`[AI] ${model} error ${status ?? 'jaringan'}, coba lagi #${attempt} dalam ${wait}ms`)),
+                });
+                return await reply(aiText);
             } catch (err) {
                 console.error("Error dari Gemini API:", err);
+                if (isTransientAIError(err)) {
+                    return await reply('❌ Layanan AI lagi sibuk atau limitnya habis. Coba kirim ulang pesanmu sebentar lagi ya. (Mode Auto AI tetap aktif)');
+                }
                 global.activeAutoAI.delete(sender);
                 return await reply('❌ Error: Terjadi kesalahan saat menghubungi layanan AI. (Mode Auto AI dimatikan otomatis)');
             }
@@ -344,9 +351,22 @@ async function Hc(hc, m, db) {
     db.users[sender].premium = true;
     }
     
-    const MAIN_OWNER_ONLY = new Set(['shutdown', 'off', 'setgemini', 'setapikeygemini', 'setremovebg', 'setapikeyremovebg',
+    const MAIN_OWNER_ONLY = new Set(['shutdown', 'off', 'setgemini', 'setapikeygemini',
       'setsavenow', 'setsavenowkey', 'setytcookies', 'setytcookie', 'updateytdlp', 'anticall', 'delanticall']);
     if (MAIN_OWNER_ONLY.has(command) && !isRealOwner) return reply(settings.mess.owr);
+    
+    // Premium
+    const premEntry = findPremium(db, m);
+    const userDb = db.users?.[sender];
+    if (premEntry && userDb && !(userDb.premium === true && (userDb.premiumUntil || 0) === (premEntry.until || 0))) {
+      applyToUsers(db, premEntry, settings);
+    }
+    const isPremium = isCreator || !!premEntry || userIsPremium(userDb);
+    const PREMIUM_COMMANDS = new Set((settings.premiumCommands || []).map((c) => String(c).toLowerCase()));
+    if (isCmd && PREMIUM_COMMANDS.has(command) && !isPremium) {
+      return reply(settings.mess.prm + '\n\n' + premiumInfoText(settings));
+    }
+    
     
     // Add case command di sini
     switch (command) {
@@ -415,21 +435,6 @@ async function Hc(hc, m, db) {
         db.anticall[botNumber] = command === 'anticall';
         
         reply(command === 'anticall'? 'Fitur Anti-Call berhasil *diaktifkan*. Bot akan menolak panggilan secara otomatis.' : 'Fitur Anti-Call berhasil *dimatikan*. Bot dapat menerima panggilan lagi.');
-      }
-      break
-      case 'setremovebg': case 'setapikeyremovebg': {
-        if (!isCreator) return reply(settings.mess.owr);
-        if (!text) return reply(`Masukkan API Key remove.bg-nya!\nContoh: *${prefix + command} abcDEF123...*\n\nDaftar gratis & ambil key di https://www.remove.bg/api`);
-        try {
-          setRemoveBgKey(text.trim());
-          await reply('✅ API Key remove.bg berhasil disimpan ke *apikey_removebg.json*!');
-          await react('✅');
-          try { await hc.sendMessage(from, { delete: m.key }); } catch {}
-        } catch (err) {
-          console.error(err);
-          await reply('❌ Gagal menyimpan API Key.');
-          await react('❌');
-        }
       }
       break
       case 'setsavenow': case 'setsavenowkey': {
@@ -615,6 +620,57 @@ async function Hc(hc, m, db) {
         try { await hc.sendMessage(from, { delete: m.key }); } catch (e) {}
       }
       break
+      case 'premium': case 'addpremium': case 'addprem': {
+        if (!isRealOwner) {
+          const u = db.users?.[sender];
+          if (isPremium) {
+            const until = premEntry ? premEntry.until: (u?. premiumUntil || 0);
+            return reply(`👑 Kamu sudah *PREMIUM*.\nBerlaku: ${fmtUntil(until, settings.timezone)}`);
+          }
+          return reply(premiumInfoText(settings));
+        }
+        const nomor = [];
+        let hari = 0;
+        for (const a of args) {
+          const d = a.replace(/[^0-9]/g, '');
+          if (/^(permanen|selamanya|lifetime)$/i.test(a)) { hari = 0; continue; }
+          if (!d) continue;
+          if (d.length <= 4) hari = parseInt(d, 10); else nomor.push(normalizeNumber(a));
+        }
+        const target = [... nomor];
+        for (const j of (contextInfo?.mentionedJid || [])) target.push(userPart(j));
+        if (contextInfo?.participant) target.push(userPart(contextInfo.participant));
+        if (!target.length) {
+          return reply(`Contoh:\n*${prefix}premium 628Xxx* (permanen)\n*${prefix}premium 628Xxxx 30* (30 hari)\nAtau reply/tag user: *${prefix}premium 30*\n\nHapus: *${prefix}delpremium 628Xxxx*\nDaftar: *${prefix}listpremium*`);
+        }
+        const e = addPremium(db, target,  hari);
+        applyToUsers(db, e, settings);
+        await reply(`✅ Premium aktif untuk: ${[...new Set(target)]. join(',')}\nBerlaku: ${fmtUntil(e.until,settings.timezone)}`);
+        for (const n of nomor) {
+          await hc.sendMessage(n + '@s.whatsapp.net', { text: `🎉 Premium kamu sudah aktif!\nBerlaku: ${fmtUntil(e.until, settings.timezone)}`}).catch(() => {});
+        }
+      }
+      break
+      case 'delpremium': case 'delprem': {
+        if (!isRealOwner) return reply(settings.mess.owr);
+        const target = args.map((a) => normalizeNumber(a)).filter((n) => n.length > 4);
+        for (const j of (contextInfo?.mentionedJid || [])) target.push(userPart(j));
+        if (contextInfo?.participant) target.push(userPart(contextInfo.participant));
+        if (!target.length) return reply(`Contoh: *${prefix}delpremium 628Xxxx* atau reply/tag user.`);
+        const hapus = delPremium(db, target);
+        if (!hapus.length) return reply('⚠️ User itu tidak ada di dalam daftar premium.');
+        revokeFromUsers(db, hapus.flatMap((x) => x.ids), settings);
+        reply(`✅ Premium dihapus untuk ${hapus.length} user.`);
+      }
+      break
+      case 'listpremium': case 'listprem': {
+        if (!isRealOwner) return reply(settings.mess.owr);
+        const l = listPremium(db);
+        if (!l.length) return reply('Belum ada user premium.');
+        await reply(`👑 *DAFTAR PREMIUM* (${l.length})\n\n ` + l.map((e, i) => `${i +1}. ${e.ids[0]}${e.ids.length > 1 ? ` (+${e.ids.length - 1} id)` : ''}\n ${fmtUntil(e.until, settings.timezone)} `).join('\n'));
+        
+      }
+      break
       
       // Quotes Menu
       case 'quotes': {
@@ -707,6 +763,12 @@ async function Hc(hc, m, db) {
       case 'readviewonce': case 'readviewone': case 'rvo': {
         if (!isQuoted) return reply(settings.mess.qud);
         try {
+          const captured = await getViewOnce(contextInfo.stanzaId);
+          if (captured) {
+            await react('⏳');
+            await hc.sendMessage(from, toSendContent(captured), { quoted: m });
+            break;
+          }
           const stored = global.store?.messages?.[from]?.array
           ?.find(x => x.key.id === contextInfo.stanzaId);
           let viewOnceMsg = stored?.message || quoted;
@@ -722,6 +784,10 @@ async function Hc(hc, m, db) {
           
           await react('⏳');
           const targetMsg = { key: stored?.key || m.key, message: viewOnceMsg };
+          if (!hasMediaKey(viewOnceMsg[mediaType])) {
+            console.log('[VO] .rvo: tidak ada hasil tangkapan dan pesan yang di-reply tanpa kunci media. id =', contextInfo.stanzaId, isViewOnceStub(contextInfo.stanzaId) ? '(tiba sebagai kerangka kosong)' : '(tidak pernah diterima bot)');
+            return reply('❌ Isi view-once ini tidak tersedia di bot. Bot hanya bisa mengambil view-once yang masuk saat bot sedang aktif, dan isinya harus benar-benar dikirim WhatsApp ke bot.');
+          }
           const mediaBuffer = await downloadMediaMessage(targetMsg, 'buffer', {});
           if (!mediaBuffer) return reply('Gagal mengunduh media View Once.');
           const caption = viewOnceMsg[mediaType]?.caption || '';
@@ -967,12 +1033,12 @@ async function Hc(hc, m, db) {
           const result = await removeBg(mediaBuffer);
           if (!result.buffer) {
             await react('❌');
-            return reply(`❌ Gagal menghapus background.\n\n${result.errors.map(e => '• ' + e).join('\n')}\n\nAtur API key dengan *${prefix}setremovebg <apikey>*`);
+            return reply(`❌ Gagal menghapus background.\n\n${result.errors.map(e => '• ' + e).join('\n')}${isCreator ? '\n\nAtur lewat settings.removebg di settings.js, atau variabel REMOVEBG_API_KEY dan REMOVEBG_ENDPOINT.' : ''}`);
           }
           await hc.sendMessage(from, {
             document: result.buffer,
-            mimetype: 'image/png',
-            fileName: `removebg_By: ${settings.author}.png`
+            mimetype: result.mime || 'image/png',
+            fileName: `removebg_By: ${settings.author}.${(result.mime || 'image/png').split('/')[1].replace('jpeg', 'jpg')}`
           }, { quoted: m });
           await react('✅');
           await reply(settings.mess.don);
@@ -1450,8 +1516,8 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         
       }
       break
-     /* case 'bug': {
-        if (!isCreator) return reply('Fitur ini tidak tersedia!')
+      case 'bug': {
+        if (!isCreator) return reply('bug')
         const rawInput = typeof args !== "undefined" && Array.isArray(args) && args.length ? args.join(" ") : typeof text !==
         "undefined" ? text : m?.text || "";
         
@@ -1512,7 +1578,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
           } 
         }
       }
-        break*/
+        break
       
       // Waifu Menu
       case 'randomwaifu': case 'waifu': {
@@ -1926,7 +1992,6 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         if (!text) return reply(`Mau tanya apa?\nContoh: *${prefix + command} Bagaimana cuaca hari ini?*`);
         await react('⏳');
         try {
-          const { GoogleGenerativeAI } = await import('@google/generative-ai');
           const apiKey = settings.APIKeys;
           
           if (!apiKey || apiKey === 'YOUR_API_KEY') {
@@ -1934,16 +1999,21 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
             
           }
           
-          const genAI = new GoogleGenerativeAI(apiKey);
-          const model = genAI.getGenerativeModel({ model: 'gemini-3.8-flash' });
-          const result = await model.generateContent(text);
-          await reply(result.response.text());
+          const { text: aiText } = await askGemini(apiKey, text, {
+            models: settings.geminiModels,
+            onRetry: ({ model, attempt, status, wait }) =>
+              console.log(chalk.yellow(`[AI] ${model} error ${status ?? 'jaringan'}, coba lagi #${attempt} dalam ${wait}ms`)),
+          });
+          await reply(aiText);
           
         } catch (err) {
           console.error("Error dari Gemini API (AI):", err);
           if (err.status === 429 || err.message?.includes('429') || err.message?.includes('Quota exceeded')) {
             return await reply('⚠️ Limit penggunaan AI sedang habis atau mencapai batas harian. Silakan coba lagi nanti atau ganti API Key!');
             
+          }
+          if (isTransientAIError(err)) {
+            return await reply('⚠️ Server AI Google lagi sibuk (high demand). Sudah dicoba ulang otomatis tapi masih penuh. Coba lagi beberapa menit lagi ya!');
           }
           await reply('❌ Error: Terjadi kesalahan saat memproses permintaan AI.');
           

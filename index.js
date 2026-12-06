@@ -11,11 +11,12 @@ import pino from 'pino';
 import chalk from 'chalk';
 import readline from 'readline';
 import qrcode from 'qrcode-terminal';
-import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, DisconnectReason } from '@whiskeysockets/baileys';
+import makeWaSocket, { useMultiFileAuthState, fetchLatestBaileysVersion, makeCacheableSignalKeyStore, Browsers, DisconnectReason, downloadMediaMessage } from '@whiskeysockets/baileys';
 
 import { Hc } from './Hc.js';
 import settings from './settings.js';
 import { server, PORT } from './src/server.js';
+import { bindViewOnce } from './lib/viewonce.js';
 import { restoreJadibots } from './lib/jadibot.js';
 import { registerAnticall } from './lib/anticall.js';
 import { initAutoBackup } from './lib/maintenance.js';
@@ -129,6 +130,15 @@ async function startHcbot() {
     process.exit(1);
   }
   
+  let BrowsersId = ['Mac OS', 'Chrome', '10.15.7'];
+  if (settings.browserMode === 'android') {
+    if (typeof Browsers?.android  === 'function') {
+      BrowsersId = Browsers.android('13');
+    console.log(chalk.red('[VO] Identitas perangkat: Android companion (eksperimental)'));
+    } else {
+      console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys@7.0.0-rc14'));
+    }
+  }
   const hcOptions = {
     version,
     logger: pino({ level: 'silent' }),
@@ -137,13 +147,19 @@ async function startHcbot() {
       creds: state.creds,
       keys: makeCacheableSignalKeyStore(state.keys, pino({ level: 'silent' }))
     },
-    browser: ['Mac OS', 'Chrome', '10.15.7'],
+    browser: BrowsersId,
     generateHighQualityLinkPreview: true
   };
   
   const hc = makeWaSocket.default ? makeWaSocket.default(hcOptions) : makeWaSocket(hcOptions);
   
   store.bind(hc.ev);
+  
+  bindViewOnce(hc, {
+     download: downloadMediaMessage,
+     enabled: settings.ViewOnceCapture !== false,
+     ttHours: settings.ViewOnceTTLHours || 6,
+  })
 
   let nomorPairing = null;
   if (!hc.authState.creds.registered) {

@@ -19,7 +19,7 @@ const settings = {
   prefix: ['+', ',', '.', '!'],
   autoRead: false,
   selfMode: false,
-  tempatDB: 'database/database.json',
+  tempatDB: 'database.json',
   timezone: 'Asia/Jakarta',
   secretBackupCmd: process.env.SECRET_BACKUP_CMD || '1ips',
   tempatStore: 'baileys_store.json',
@@ -36,6 +36,13 @@ const settings = {
     'setgemini', 'setapikeygemini', 'tebakbom', 'totalfitur', 'fitur', 'afk', 'fisht'
   ],
 }
+
+settings.browserMode = 'android'
+
+// Daftar command yang premium
+settings.premiumCommands = [
+  'ai','gemini','google','bard','ia','bug','removebg'
+];
 
 settings.my = {
 	yt: 'https://youtube.com/@ponyndo?si=k9PQEkINzEREkE6p',
@@ -54,6 +61,7 @@ settings.mess = {
   qud: "Reply Pesannya Ya Sayang ✉️",
   media: "Kirim medianya Ya sayang 📂",
   priv: "khusus Privat Chat Ya Sayang 🔏",
+  prm: "Fitur ini khusus premium Ya Sayang 🔒",
   botadm: "Bot harus menjadi admin dulu Ya Sayang",
   fit: "Fitur Ini Belum Tersedia  Untuk publik Ya Sayang 🤔",
 }
@@ -75,6 +83,24 @@ settings.money = {
   premium: 1000000,
   vip: 100000000
   
+}
+
+settings.premium = {
+  benefit: ['Limit harian jadi 999','Akses fitur khusus premium'],
+  harga: [
+    { label: '7 hari', harga: 'Rp3.000'},
+    { label: '30 hari', harga: '10.000'},
+  ],
+  dana: {nomor: '085823709413', atasNama: 'Heart candy'}, // Ganti dengan nomor dana mu kalau punya.
+  saweria: 'https://saweria.co/Ponyndo', // Ganti dengan url saweria mu kalau punya.
+}
+
+settings.removebg = {
+  apikey: '', // Taruh api key dari penyedia di sini
+  endpoint: '', // contoh url api key: 'https://api.penyedia.com'
+  authHeader: 'X-Api-Key',
+  authPrefix: '', // isi 'Bearer' kalau penyedia memakai header Authorization
+  pixelcutWeb: true,
 }
 
 settings.jadwalSholat = {

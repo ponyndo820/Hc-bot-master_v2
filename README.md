@@ -66,19 +66,21 @@ Setelah terpasang, masuk ke folder paketnya, isi `settings.js`, lalu jalankan:
 
 Ganti `Gemini` dan `APIKeys` di `settings.js` dengan API key milikmu sendiri. Pastikan juga paket sistem di atas (`ffmpeg`, `imagemagick`, `ruby`, `python`) sudah terpasang.
 
-## 🗂 Structure Project
+## 🗂 Structure Proje
 ```
-├── Panduan penggunaan
-│   └── Panduanrun.md
 ├── database
 │   ├── A
-│   └── A.txt
+│   ├── A.txt
+│   └── mhcf108k.gpg
 ├── game
 │   ├── fisht.js
 │   ├── tictactoe-bot.js
 │   └── tictactoe.js
 ├── lib
+│   ├── ☕🗿
+│   │  └── hhhh.js
 │   ├── antibot.js
+│   ├── anticall.js
 │   ├── antilink.js
 │   ├── banchat.js
 │   ├── converter.js
@@ -88,35 +90,46 @@ Ganti `Gemini` dan `APIKeys` di `settings.js` dengan API key milikmu sendiri. Pa
 │   ├── maintenance.js
 │   ├── randompony.rb
 │   ├── removebg.js
+│   ├── saudio.js
 │   ├── savenow.js
+│   ├── scurity.js
+│   ├── snapdecode.js
+│   ├── spotify.js
 │   ├── ssweb.rb
 │   ├── toqr.js
 │   ├── uploader.js
 │   ├── welcome.js
 │   ├── ytdlp-opts.js
 │   └── ytmp4.js
+├── Panduan penggunaan
+│   ├── Claude.md
+│   ├── Panduanrun.md
+│   └── CHANGES-SECURITY.md
 ├── scrape
 │   ├── doaharian.json
 │   ├── quotes.json
 │   ├── quotesislami.json
-│   └── tahlil.json
+│   ├── tahlil.json
+│   └── thumbnail.js
 ├── src
 │   ├── media
+│   │   ├── fake.pdf
 │   │   └── menu.mp4
+│   ├── antispam.js
 │   ├── database.js
 │   ├── message.js
 │   └── server.js
 ├── .gitignore
-├── Dockerfile
-├── Hc.js
-├── LICENSE
-├── Procfile
-├── README.md
 ├── app.json
+├── Dockerfile
 ├── gitignore.txt
+├── Hc.js
 ├── index.js
+├── LICENSE
 ├── main.js
 ├── package.json
+├── Procfile
+├── README.md
 ├── settings.js
 └── speed.py
 ```
