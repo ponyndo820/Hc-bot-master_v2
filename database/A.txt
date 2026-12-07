@@ -4,94 +4,96 @@ Fitur publik
    ig                  3
    tt                  4
    afk                 5
-   rvo                 6     Perbaikan
+   rvo                 6
    ping                7
    tovn                8
    brat                9
    draw                10
    toqr                11
-   tourl               12
-   fisht               13
-   toptv               14
-   ytmp4               15
-   limit               16
-   ytmp3               17
-   limit               18
-   tagme               19
-   ssweb               20
-   togif               21
-   tomp3               22
-   autoai              23
-   smeme               24
-   donasi              25
-   quotes              26
-   saudio              27
-   goodbye             28
-   welcome             29 
-   sticker             30
-   version             31
-   session             32
-   request             33
-   sticker             34
-   jadibot             35
-   antibot             36
-   toimage             37
-   toaudio             38
-   banchat             39
-   unbanchat           40
-   buylimit            41
-   tebakbom            42
-   speedtes            43
-   shutdown            44
-   ytsearch            45
-   antilink            46
-   removebg            47
-   cariwaifu           48
-   doatahlil           49
-   doaharian           50
-   tictactoe           51
-   totalfitur          52
-   setsavenow          53
-   autobackup          54
-   getsession          55
-   setgoodbye          56
-   setwelcome          57
-   randompony          58
-   delanticall         59
-   randomwaifu         60
-   antibot add         61
-   antibot del         62
-   antibot list        63
-   antibot cek         64
-   updateytdlp         65
-   randomimage         66
-   antibot add         67
-   deletesampah        68
-   setytcookies        69
-   quotesislami        70
-   deletesession       71
-   setapikeygemini     72
-   antibot strict on   73
+   smeme               12
+   tourl               13
+   fisht               14
+   toptv               15
+   ytmp4               16
+   limit               17
+   ytmp3               18
+   limit               19
+   tagme               20
+   ssweb               21
+   togif               22
+   tomp3               23
+   tagall              24
+   autoai              25
+   donasi              26
+   quotes              27
+   saudio              28
+   goodbye             29
+   welcome             30 
+   sticker             31
+   version             32
+   session             33
+   request             34
+   sticker             35
+   jadibot             36
+   antibot             37
+   toimage             38
+   toaudio             39
+   banchat             40
+   premium             41
+   buylimit            42
+   tebakbom            43
+   speedtes            44
+   shutdown            45
+   ytsearch            46
+   antilink            47
+   removebg            48
+   unbanchat           49
+   cariwaifu           50
+   doatahlil           51
+   doaharian           52
+   tictactoe           53
+   totalfitur          54
+   setsavenow          55
+   autobackup          56
+   getsession          57
+   setgoodbye          58
+   setwelcome          59
+   delpremium          60
+   randompony          61
+   listpremium         62
+   delanticall         63
+   randomwaifu         64
+   antibot add         65
+   antibot del         66
+   antibot list        67
+   antibot cek         68
+   updateytdlp         69
+   randomimage         70
+   antibot add         71
+   deletesampah        72
+   setytcookies        73
+   quotesislami        74
+   deletesession       75
+   setapikeygemini     76
+   antibot strict on   77
    
 Fitur tidak publik
-   tagall              1
+   -
    
 Fitur owner tidak publik
-   premium             1
-   delpremium          2
-   listpremium         3
+   -
    
    
 
 logo: Hc
-Version: 2.1.2
+Version: 2.1.3
 npm Version: 2.1.4
 Creator: Heart candy
 Author: Muhamad Febrian
 Branding name: ponyndo
-Total fitur publik: 73
-Total fitur tidak publik: 1
-Total fitur owner tidak publik: 3
+Total fitur publik: 77
+Total fitur tidak publik: -
+Total fitur owner tidak publik: -
 Bot name: Hc-bot-master_v2
 
 

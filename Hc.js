@@ -2363,9 +2363,9 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 │${setv} ${prefix}limit
 │${setv} ${prefix}tagme
 │${setv} ${prefix}donasi
+│${setv} ${prefix}jadibot
 │${setv} ${prefix}version
 │${setv} ${prefix}runtime
-│${setv} ${prefix}jadibot
 │${setv} ${prefix}buylimit
 │${setv} ${prefix}speedtes
 │${setv} ${prefix}totalfitur
@@ -2383,25 +2383,28 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
                *By Heart candy*
 *━━━━━━━━━━━━━━━━━━━━*
 ╭──❍ *OWNER*
+│${setv} ${prefix}anticall
+│${setv} ${prefix}antilink
 │${setv} ${prefix}backup
 │${setv} ${prefix}session
 │${setv} ${prefix}banchat
-│${setv} ${prefix}anticall
+│${setv} ${prefix}premium
 │${setv} ${prefix}shutdown
-│${setv} ${prefix}antilink
-│${setv} ${prefix}unbanchat
-│${setv} ${prefix}getsession
-│${setv} ${prefix}autobackup
-│${setv} ${prefix}setwelcome
-│${setv} ${prefix}setgoodbye
-│${setv} ${prefix}setsavenow
-│${setv} ${prefix}updateytdlp
 │${setv} ${prefix}delanticall
 │${setv} ${prefix}antibot list
+│${setv} ${prefix}unbanchat
+│${setv} ${prefix}getsession
+│${setv} ${prefix}listpremium
+│${setv} ${prefix}setgoodbye
+│${setv} ${prefix}updateytdlp
+│${setv} ${prefix}autobackup
+│${setv} ${prefix}delpremium
+│${setv} ${prefix}setsavenow
+│${setv} ${prefix}setwelcome
 │${setv} ${prefix}setytcookies
+│${setv} ${prefix}deletesession
 │${setv} ${prefix}deletesampah
 │${setv} ${prefix}delautobackup
-│${setv} ${prefix}deletesession
 │${setv} ${prefix}setapikeygemini
 ╰────❍`)
       }
@@ -2427,8 +2430,8 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 *━━━━━━━━━━━━━━━━━━━━*
 ╭──❍ *GRUP*
 │${setv} ${prefix}antibot
-│${setv} ${prefix}welcome
 │${setv} ${prefix}goodbye
+│${setv} ${prefix}welcome
 │${setv} ${prefix}antibot del
 │${setv} ${prefix}antibot add
 │${setv} ${prefix}antibot cek
@@ -2521,6 +2524,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 *━━━━━━━━━━━━━━━━━━━━*
 ╭──❍ *RANDOM IMAGE*
 │${setv} ${prefix}randompony
+│${setv} ${prefix}randomwaifu
 │${setv} ${prefix}randomimage
 ╰────❍`)
       }
@@ -2532,8 +2536,8 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 *━━━━━━━━━━━━━━━━━━━━*
 ╭──❍ *GAME*
 │${setv} ${prefix}fisht
-│${setv} ${prefix}tebakbom
 │${setv} ${prefix}tictactoe
+│${setv} ${prefix}tebakbom
 ╰────❍`)
       }
       break
@@ -2565,9 +2569,9 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 │${setv} ${prefix}limit
 │${setv} ${prefix}tagme
 │${setv} ${prefix}donasi
+│${setv} ${prefix}jadibot
 │${setv} ${prefix}version
 │${setv} ${prefix}runtime
-│${setv} ${prefix}jadibot
 │${setv} ${prefix}buylimit
 │${setv} ${prefix}speedtes
 │${setv} ${prefix}totalfitur
@@ -2576,24 +2580,30 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 │${setv} ${prefix}toptv (reply video)
 ╰┬───❍
 ╭┴─❍ *OWNER*
+│${setv} ${prefix}anticall
+│${setv} ${prefix}antilink
 │${setv} ${prefix}backup
 │${setv} ${prefix}session
 │${setv} ${prefix}banchat
-│${setv} ${prefix}anticall
+│${setv} ${prefix}premium
 │${setv} ${prefix}shutdown
-│${setv} ${prefix}antilink
-│${setv} ${prefix}getsession
-│${setv} ${prefix}autobackup
-│${setv} ${prefix}setsavenow
-│${setv} ${prefix}setwelcome
-│${setv} ${prefix}setgoodbye
-│${setv} ${prefix}updateytdlp
 │${setv} ${prefix}delanticall
 │${setv} ${prefix}antibot list
+│${setv} ${prefix}unbanchat
+│${setv} ${prefix}getsession
+│${setv} ${prefix}listpremium
+│${setv} ${prefix}setgoodbye
+│${setv} ${prefix}updateytdlp
+│${setv} ${prefix}autobackup
+│${setv} ${prefix}delpremium
+│${setv} ${prefix}setsavenow
+│${setv} ${prefix}setwelcome
 │${setv} ${prefix}setytcookies
-│${setv} ${prefix}deletesampah
 │${setv} ${prefix}deletesession
+│${setv} ${prefix}deletesampah
+│${setv} ${prefix}delautobackup
 │${setv} ${prefix}setapikeygemini
+╰────❍
 ╰┬──❍
 ╭┴─❍ *GRUP*
 │${setv} ${prefix}antibot
@@ -2611,8 +2621,8 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 ╰┬───❍
 ╭┴─❍ *RANDOM IMAGE*
 │${setv} ${prefix}randompony
-│${setv} ${prefix}randomimage
 │${setv} ${prefix}randomwaifu
+│${setv} ${prefix}randomimage
 ╰┬──❍
 ╭┴─❍ *AI*
 │${setv} ${prefix}autoai
