@@ -28,6 +28,11 @@
    "url": "https://github.com/ponyndo820/Hc-bot-master_v2.git"
  },
 
+"npm": {
+  "type": "npm",
+  "dependencies": "@heart867n/hc-bot"
+},
+
   "engines": {
     "node": ">=22.0.0"
   },

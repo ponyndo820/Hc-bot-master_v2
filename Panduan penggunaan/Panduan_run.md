@@ -8,7 +8,7 @@ Bot WhatsApp berbasis Baileys (multi device) dengan tema MLP. Panduan ini merang
 
 ## 1. Persyaratan
 
-- Node.js **20 atau lebih baru** (`engines` di `package.json`: `>=20.0.0`)
+- Node.js **22 atau lebih baru** (`engines` di `package.json`: `>=22.0.0`)
 - `ffmpeg` (konversi audio, video, stiker)
 - `python` (dibutuhkan yt-dlp untuk `.ytmp3` dan `.ytmp4`)
 - `git`, `ruby`, `imagemagick` (dipakai beberapa fitur di folder `lib/`)
@@ -19,30 +19,74 @@ Bot WhatsApp berbasis Baileys (multi device) dengan tema MLP. Panduan ini merang
 - pairing_code: false,
 - jika pairing qr code mengalami error maka ganti mejadi true saja supaya bisa mengunakan pairing code saja
 
-## 2. Struktur project
+## 2. Structure Project
 
 ```
-├── database/            data bot (database.json, jadibot/, temp/, kunci API, cookies)
-├── lib/                 modul pendukung
-│   ├── converter.js     konversi ffmpeg (.toaudio, .togif, dll)
+├── database             Database bot
+│   ├── A                Catatan update dan fitur bot 
+│   ├── A.txt            ^
+│   └── mhcf108k.gpg     Tidak ada fungsi nya ☕🗿
+├── game                 Modul game bot
+│   ├── fisht.js
+│   ├── tictactoe-bot.js
+│   └── tictactoe.js
+├── lib                  Modul pendukung bot
+│   ├── ☕🗿             Experiental 
+│   │  └── hhhh.js
+│   ├── antibot.js       Peringatan ada bot lain di grup
+│   ├── anticall.js      Menolak panggilan secara otomatis
+│   ├── antilink.js      Mehapus link yang di kirim ke grup 
+│   ├── banchat.js       Ban chat/grup supaya tidak bisa mengunakan bot
+│   ├── converter.js     Konversi ffmpeg (.toaudio, .togif, dll)
+│   ├── function.js      Fungsi pembantu bot
+│   ├── gemini.js        Model ai
+│   ├── igdl.js          unduh video/foto dari Instagram
 │   ├── jadibot.js       sesi jadibot + pemulihan otomatis + stopJadibot
-│   ├── maintenance.js   backup, info/arsip/hapus sesi, pembersihan sampah
-│   ├── ytmp4.js         unduh video YouTube
-│   ├── ytdlp-opts.js    opsi yt-dlp, cookies, pembaruan yt-dlp
-│   ├── savenow.js       jalur cadangan unduhan lewat API SaveNow
-│   ├── removebg.js      hapus background (API remove.bg)
-│   ├── uploader.js      Uguu.se dan konversi webp ke mp4 (Ezgif)
-│   ├── function.js      fungsi bantu
+│   ├── maintenance.js   backup dan pembersihan sampah
+│   ├── premium.js       Akses premium 
+│   ├── randompony.rb    Mengambil gambar random pony
+│   ├── removebg.js      Penghapus background (API remove.bg)
+│   ├── saudio.js        Stiker audio
+│   ├── savenow.js       Jalur cadangan unduhan lewat API SaveNow
+│   ├── scurity.js       Keamanan bot
+│   ├── snapdecode.js
+│   ├── spotify.js       Unduh lagu dari spotify
 │   ├── ssweb.rb         screenshot web
-│   └── igdl.js          unduh Instagram
-├── src/                 database.js dan message.js
-├── scrape/              data JSON (doa, quotes, tahlil)
-├── Hc.js                semua command bot
-├── index.js             koneksi WhatsApp, event, interval otomatis
-├── main.js              pembungkus: me-restart bot otomatis bila crash
-├── settings.js          pengaturan bot
-├── Dockerfile / Procfile / app.json   untuk deploy
-└── package.json
+│   ├── toqr.js          Pembuat qr code 
+│   ├── uploader.js      Uguu.se dan konversi webp ke mp4 (Ezgif)
+│   ├── welcome.js       Ucapan selamat datang
+│   ├── ytdlp-opts.js    Opsi yt-dlp, cookies dan pembaruan yt-dlp
+│   └── ytmp4.js         unduh video YouTube
+├── Panduan penggunaan
+│   ├── Claude.md
+│   └── Panduanrun.md
+├── scrape
+│   ├── doaharian.json
+│   ├── quotes.json
+│   ├── quotesislami.json
+│   ├── tahlil.json
+│   └── thumbnail.js
+├── src                  Media bot 
+│   ├── media
+│   │   ├── fake.pdf
+│   │   └── menu.mp4
+│   ├── antispam.js
+│   ├── database.js
+│   ├── message.js
+│   └── server.js
+├── .gitignore
+├── app.json
+├── Dockerfile           Untuk deploy server vps
+├── gitignore.txt
+├── Hc.js                Semua command bot 
+├── index.js             Koneksi WhatsApp, event, interval otomatis
+├── LICENSE              Lisensi script 
+├── main.js              Pembungkus: me-restart bot otomatis bila crash
+├── package.json
+├── Procfile
+├── README.md
+├── settings.js          Pengaturan bot
+└── speed.py             Tes kecepatan koneksi internet bot
 ```
 
 `main.js` menjalankan `index.js` dan memuat ulang bot dalam 2 detik bila proses keluar dengan kode selain 0. Karena itu satu error fatal akan terlihat berulang-ulang di log.
@@ -55,15 +99,16 @@ Sebaiknya pasang Termux dari **F-Droid** (bukan Play Store).
 
 ### 3.1 Pasang paket
 
-```bash
+```bah
 pkg update && pkg upgrade
-pkg install git
-pkg install ruby
-pkg install yarn
-pkg install nodejs
-pkg install ffmpeg
-pkg install imagemagick
-pkg install python
+	pkg install git
+	pkg install ruby
+	pkg install yarn
+	pkg install nodejs
+	pkg install ffmpeg
+	pkg install imagemagick
+	pkg install python ffmpeg
+	pkg install yt-dlp ffmpeg python
 ```
 
 ### 3.2 Ambil kode dan pasang dependensi
@@ -83,6 +128,11 @@ ownerNumber: ['628xxxxxxxxxx'],   // nomor owner, tanpa tanda +
 botName: ['Hc-bot'],
 prefix: ['+', ',', '.', '!'],
 tempatDB: 'database.json',        // nama file database (JSON) di folder database/
+apikey: '', // Taruh api key dari penyedia di sini
+endpoint: '', // contoh url api key: 'https://api.penyedia.com'
+authHeader: 'X-Api-Key',
+authPrefix: '', // isi 'Bearer' kalau penyedia memakai header Authorization
+}
 ```
 
 Bagian `limit`, `money`, `mess`, dan `bypasslimit` bisa disesuaikan sesuai kebutuhan.
@@ -95,7 +145,7 @@ yarn start
 
 Bot menanyakan nomor bot (contoh `628xxxxxxxxxx`) lalu menampilkan **kode pairing**. Di WhatsApp nomor bot: **Setelan → Perangkat tertaut → Tautkan dengan nomor telepon**, lalu masukkan kodenya. Setelah tersambung, sesi disimpan di folder `sessions/`, jadi login tidak perlu diulang.
 
-Pada pairing pertama sering muncul satu kali `Terputus, sedang mencoba menghubungkan ulang...`. Itu normal.
+Pada pairing pertama sering muncul satu kali `Restart Diperlukan...`. Itu normal.
 
 ### 3.5 Jalan 24 jam
 
@@ -103,10 +153,10 @@ Gunakan pm2 supaya bot tetap hidup saat terminal ditutup:
 
 ```bash
 npm install -g pm2
-pm2 start main.js --name hc-bot
-pm2 logs hc-bot        # lihat log
-pm2 restart hc-bot     # mulai ulang
-pm2 stop hc-bot        # hentikan
+pm2 start main.js --name Hc-bot-master_v2
+pm2 logs Hc-bot-master_v2        # lihat log
+pm2 restart hc-bot-master_v2     # mulai ulang
+pm2 stop hc-bot-master_v2        # hentikan
 ```
 
 Agar bot otomatis jalan saat HP menyala, pasang **Termux:Boot** (dari F-Droid, satu sumber dengan Termux) dan buat skrip di `~/.termux/boot/` yang menjalankan perintah `pm2 resurrect` atau `cd ~/Hc-bot-master_v2 && node main.js`.
@@ -134,17 +184,66 @@ yarn install        # bila package.json berubah
 2. Di tab **Variables** tambahkan `PHONE_NUMBER` (nomor bot, contoh `628xxxxxxxxxx`). Kode pairing akan muncul di **Deploy Logs**.
 3. Setelah tersambung, jangan lupa memasang **Volume** (lihat 4.1).
 4. Variabel baru di Railway berstatus **draft** sampai Anda menekan tombol **Deploy** / **Apply changes** di bagian atas. Tanpa itu variabel tidak berlaku.
+5. Di **Settings → Deploy → Custom Start Command** isi `npm start` (atau kosongkan). Jangan memakai `npm i && npm start`: paket sudah dipasang saat build lewat `Dockerfile`, dan perintah itu bisa berhenti setelah `npm i` sehingga bot tidak pernah menyala (log hanya berisi peringatan `npm warn`, lalu status menjadi *Completed*).
+6. Bila log menampilkan `npm error code ERESOLVE` (bentrok versi `jimp`), buat file `.npmrc` di folder paling luar repo dengan isi satu baris: `legacy-peer-deps=true`. Jangan menaikkan `jimp` ke versi 1.x karena kode di `lib/function.js` ditulis untuk versi 0.22.
 
 ### 4.1 Volume (penting)
 
 Sistem file di Railway **kembali kosong setiap deploy ulang**, kecuali ada Volume. Folder `database/` berisi data user, sesi jadibot, cookies YouTube, dan API key. Pasang Volume dengan **mount path** `/app/database` supaya data itu tetap ada.
 
-Catatan: folder `sessions/` (login bot utama) berada di luar `database/`. Tanpa penyimpanan permanen untuk folder itu, login bot utama perlu pairing ulang setiap deploy (kode pairing muncul lagi di Deploy Logs karena `PHONE_NUMBER` sudah terisi). Periksa batas Volume pada paket Railway Anda.
+Catatan: `Dockerfile` mengatur `SESSION_DIR=database/sessions`, jadi sesi login bot utama ikut tersimpan di Volume `/app/database`. Jika Anda mengganti `SESSION_DIR` ke folder lain (misalnya `sessions`), folder itu berada di luar Volume dan kembali kosong setiap deploy, sehingga login perlu diulang (kode pairing muncul lagi di Deploy Logs karena `PHONE_NUMBER` sudah terisi). Periksa batas Volume pada paket Railway Anda.
 
 Tanpa Volume, setelah **setiap deploy** Anda harus:
 - mengirim ulang `.setytcookies`,
 - mengirim ulang `.setsavenow` dan `.setremovebg` (atau memakai variabel lingkungan),
 - membuat ulang jadibot (sesinya ikut hilang).
+
+### 4.2 Database MongoDB (opsional)
+
+Bot sudah mendukung MongoDB. Dengan MongoDB, data user, grup, dan premium tidak hilang saat deploy ulang. Cukup isi `tempatDB` dengan URL MongoDB.
+
+1. Daftar di MongoDB Atlas (mongodb.com/atlas), lalu buat cluster gratis (M0).
+2. Di **Database Access**, buat user database. Pakai password tanpa karakter spesial supaya URL tidak error.
+3. Di **Network Access**, ketuk **Add IP Address → Allow Access From Anywhere** (`0.0.0.0/0`), lalu tunggu statusnya *Active*. Langkah ini wajib karena IP Railway dan HP berubah-ubah.
+4. Ketuk **Connect → Drivers → Node.js**, salin URL-nya, ganti `<db_password>` dengan password asli (tanpa tanda `< >`), dan tambahkan nama database sebelum tanda `?`:
+
+```
+mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/hcbot?retryWrites=true&w=majority
+```
+
+5. Di `settings.js`, ubah `tempatDB` supaya membaca variabel lingkungan (URL tidak ikut ter-push ke GitHub):
+
+```js
+tempatDB: process.env.MONGODB_URL || 'database.json',
+```
+
+6. Isi `MONGODB_URL` dengan URL tadi. Di Railway: tab **Variables**, lalu tekan **Deploy**. Di Termux: `export MONGODB_URL='mongodb+srv://...'` sebelum `yarn start` (variabel ini hilang saat Termux ditutup).
+
+Jika berhasil, log menampilkan `Berhasil terhubung ke MongoDB`. Jangan pernah menulis URL asli (yang berisi password) di GitHub.
+
+Catatan:
+- MongoDB hanya menyimpan database. Sesi login (folder sessions) tetap berupa file.
+- Data lama di `database/database.json` tidak pindah otomatis. Untuk memindahkannya, simpan skrip ini sebagai `migrate.js` di folder bot, jalankan sekali dengan `node migrate.js` (setelah `MONGODB_URL` diisi), lalu hapus filenya:
+
+```js
+import fs from 'fs';
+import { dataBase } from './src/database.js';
+const db = JSON.parse(fs.readFileSync('./database/database.json', 'utf8'));
+await dataBase(process.env.MONGODB_URL).write(db);
+console.log('Selesai');
+process.exit(0);
+```
+
+### 4.3 Memakai sesi yang sudah ada (tanpa pairing)
+
+Jika bot sudah pernah login, salin seluruh isi folder sesinya (`creds.json` dan file lain di dalamnya) ke folder sesi yang dipakai bot. Bot akan langsung terhubung tanpa menanyakan nomor atau kode pairing.
+
+- **Termux:** folder `sessions/` di dalam folder bot. `creds.json` harus langsung berada di dalam `sessions/`, bukan di sub-folder.
+- **Railway:** folder yang dibaca bot adalah isi variabel `SESSION_DIR` (bawaan Dockerfile: `database/sessions`). Kalau Anda menaruh sesi di folder lain, isi `SESSION_DIR` dengan nama folder itu, misalnya `SESSION_DIR=sessions`. Cara paling aman adalah menyalin sesi ke Volume, bukan ke GitHub.
+- Simpan cadangan folder sesi dulu. Jika WhatsApp menganggap sesi itu sudah logout, bot akan menghapus foldernya dan meminta pairing ulang.
+- Jangan menjalankan sesi yang sama di dua tempat sekaligus (misalnya Termux dan Railway). Keduanya akan saling mengeluarkan dan sesi bisa mati.
+- `creds.json` setara kunci akun WhatsApp bot. Jangan di-push ke repo publik. Folder `sessions/` sudah ada di `.gitignore`.
+- Hanya `creds.json` biasanya cukup untuk login, tapi file lain (kunci enkripsi dan sinkronisasi) sebaiknya ikut disalin supaya pesan lama tidak gagal dibuka.
 
 ---
 
@@ -153,6 +252,8 @@ Tanpa Volume, setelah **setiap deploy** Anda harus:
 | Variabel | Fungsi |
 |---|---|
 | `PHONE_NUMBER` | Nomor bot untuk kode pairing tanpa prompt (Railway) |
+| `MONGODB_URL` | URL MongoDB Atlas untuk database bot (lihat 4.2). Kosong = database disimpan di file JSON |
+| `SESSION_DIR` | Folder sesi login bot utama. Bawaan Dockerfile `database/sessions`, bawaan kode `sessions` |
 | `YT_COOKIES` | Isi `cookies.txt` YouTube (format Netscape), cadangan bila file cookies tidak ada |
 | `YT_COOKIES_FILE` | Path ke file `cookies.txt` |
 | `YT_PROXY` | Proxy untuk yt-dlp, mis. `http://user:pass@host:port` |
@@ -332,21 +433,29 @@ Tip: salin file lewat file manager atau fitur **Upload files** di GitHub. Menemp
 | Log Termux penuh pesan `@newsletter` | Kiriman saluran WhatsApp ikut dicetak | Bisa difilter di `index.js` bila mengganggu |
 | `.getsession` gagal membuat arsip | Perintah `tar` tidak tersedia | Di Termux: `pkg install tar` |
 | Bot minta pairing ulang setelah `.deletesession` | Memang disengaja: sesi bot utama sudah dihapus | Masukkan kode pairing baru, atau di Railway lihat kode di Deploy Logs |
+| `ReferenceError: browserId is not defined` (`index.js`) | Salah nama variabel: dibuat `BrowsersId`, dipanggil `browserId` | Ubah `browser: browserId,` menjadi `browser: BrowsersId,` (sudah benar di kode terbaru) |
+| `npm error code ERESOLVE` ... `jimp` | `jimp` 0.22 dari project bentrok dengan peer dependency Baileys | Buat `.npmrc` berisi `legacy-peer-deps=true`, atau jalankan `npm i --legacy-peer-deps` |
+| Railway: log hanya `npm warn install-scripts`, lalu *Completed* dan restart | Custom Start Command berisi `npm i && npm start`, bot tidak sempat menyala | Ganti ke `npm start` di Settings → Deploy |
+| `Koneksi MongoDB gagal ... IP that isn't whitelisted` | IP server belum diizinkan di Atlas | Network Access → Allow Access From Anywhere (`0.0.0.0/0`), tunggu *Active* |
+| `Gagal meminta kode pairing: bad-request` | Permintaan kode ditolak WhatsApp. Dugaan: identitas perangkat `android` dari `settings.browserMode`, atau format `PHONE_NUMBER` salah (harus angka saja, contoh `628xxxxxxxxxx`) | Cek `PHONE_NUMBER` dulu. Lalu coba `settings.browserMode = 'web'`, pairing lewat QR (`pairing_code: false`), atau pakai sesi yang sudah ada (lihat 4.3). Belum tentu menyelesaikan semua kasus |
+| `Gagal meminta kode pairing: rate-overlimit` | Kode pairing diminta terlalu sering untuk nomor yang sama | Matikan semua bot yang memakai nomor itu (termasuk di Railway), tunggu beberapa jam sampai sehari, jangan restart berulang |
+| Railway masih minta kode pairing padahal sesi sudah ditambahkan | Bot membaca folder lain: `Dockerfile` mengatur `SESSION_DIR=database/sessions` | Isi variabel `SESSION_DIR` sesuai folder tempat sesi berada, lalu **Deploy** |
+| Log `[VO] pesan diterima TANPA isi` | Bukan error fatal. WhatsApp tidak mengirim isi pesan view-once ke perangkat tipe web. `browserMode` hanya berlaku saat pairing, jadi sesi lama tetap memakai identitas lamanya | Untuk menangkap view-once: `settings.browserMode = 'android'`, hapus sesi, lalu pairing ulang |
+| Dua bot memakai sesi yang sama lalu saling logout | Sesi yang sama aktif di dua tempat | Jalankan di satu tempat saja |
 
 ---
 
-## 12. Daftar command pengelolaan
+## 16. Daftar command pengelolaan
 
 ```
-.menu              daftar fitur
+.menu              Daftar memu yang tersedia 
+.allmenu           Semua daftar fitur yang tersedia
 .tes               cek bot hidup dan lama aktif
 .jadibot <nomor>   jadikan nomor lain sebagai bot
-.setgemini         simpan API key Gemini        (owner)
-.setremovebg       simpan API key remove.bg     (owner)
-.setsavenow        simpan API key SaveNow       (owner)
-.setytcookies      simpan cookies YouTube       (owner)
-.updateytdlp       perbarui yt-dlp              (owner)
-
+.setgemini         simpan API key Gemini                 (owner)
+.setsavenow        simpan API key SaveNow                (owner)
+.setytcookies      simpan cookies YouTube                (owner)
+.updateytdlp       perbarui yt-dlp                       (owner)
 .backup            kirim cadangan database sekarang      (owner)
 .database          info ringkas database                 (owner)
 .autobackup <jam>  aktifkan/ubah interval auto backup    (owner)

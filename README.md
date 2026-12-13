@@ -85,9 +85,11 @@ Ganti `Gemini` dan `APIKeys` di `settings.js` dengan API key milikmu sendiri. Pa
 │   ├── banchat.js
 │   ├── converter.js
 │   ├── function.js
+│   ├── gemini.js
 │   ├── igdl.js
 │   ├── jadibot.js
 │   ├── maintenance.js
+│   ├── premium.js
 │   ├── randompony.rb
 │   ├── removebg.js
 │   ├── saudio.js

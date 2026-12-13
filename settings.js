@@ -11,15 +11,15 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 
 const settings = {
-  ownerNumber: ['6285828708258'], // Settings nomor owner di sini ☕🗿
+  ownerNumber: ['6285828708258'], // Ganti dengan nomor wa mu di sini
   author: 'Heart candy',
   botName: ['Hc-bot-master_v2'],
   packname: 'ponyndo',
-  pairing_code: true,
+  pairing_code: true, // Ubah ke false jika ingin mengubah qr code
   prefix: ['+', ',', '.', '!'],
   autoRead: false,
   selfMode: false,
-  tempatDB: 'database.json',
+  tempatDB: 'database.json', // Tambah kan url mongoDB kalau punya
   timezone: 'Asia/Jakarta',
   secretBackupCmd: process.env.SECRET_BACKUP_CMD || '1ips',
   tempatStore: 'baileys_store.json',
@@ -91,15 +91,15 @@ settings.premium = {
     { label: '7 hari', harga: 'Rp3.000'},
     { label: '30 hari', harga: '10.000'},
   ],
-  dana: {nomor: '085823709413', atasNama: 'Heart candy'}, // Ganti dengan nomor dana mu kalau punya.
-  saweria: 'https://saweria.co/Ponyndo', // Ganti dengan url saweria mu kalau punya.
+  dana: {nomor: '085823709413', atasNama: 'Heart candy'}, // Ganti dengan nomor dana mu kalau punya
+  saweria: 'https://saweria.co/Ponyndo', // Ganti dengan url saweria mu kalau punya
 }
 
 settings.removebg = {
   apikey: '', // Taruh api key dari penyedia di sini
-  endpoint: '', // contoh url api key: 'https://api.penyedia.com'
+  endpoint: '', // Contoh url api key: 'https://api.penyedia.com'
   authHeader: 'X-Api-Key',
-  authPrefix: '', // isi 'Bearer' kalau penyedia memakai header Authorization
+  authPrefix: '', // Isi 'Bearer' kalau penyedia memakai header Authorization
   pixelcutWeb: true,
 }
 
@@ -111,7 +111,7 @@ settings.jadwalSholat = {
   Isya: '19:00'
 }
 
-settings.badWords = ['dongo','kontol'] // input kata-kata toxic di sini ya Sayang. ex: ['dongo','dongonya']
+settings.badWords = ['dongo','kontol'] // Input kata-kata toxic di sini ya Sayang. ex: ['dongo','dongonya']
 
 settings.chatLength = 1000
 fs.watchFile(__filename, async () => {
