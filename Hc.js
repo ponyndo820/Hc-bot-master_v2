@@ -367,7 +367,6 @@ async function Hc(hc, m, db) {
       return reply(settings.mess.prm + '\n\n' + premiumInfoText(settings));
     }
     
-    
     // Add case command di sini
     switch (command) {
       case 'runtime': case 'tes': case 'bot': {
@@ -392,8 +391,6 @@ async function Hc(hc, m, db) {
         });
       }
       break
-      
-      
       
       // Owner Menu
       case 'shutdown': case 'off': {
@@ -741,7 +738,7 @@ async function Hc(hc, m, db) {
         const atas = memeText(atasRaw);
         const bawah = memeText(bawahRaw);
         fs.mkdirSync('./database/temp', { recursive: true });
-        const media = path.join('./database/temp', ` smeme_${Date.now()}.jpg`);
+        const media = path.join('./database/temp', `smeme_${Date.now()}.jpg`);
         let stickerFile;
         try {
           const mediaBuffer = await downloadMediaMessage(targetMsg, 'buffer', {});
@@ -753,12 +750,12 @@ async function Hc(hc, m, db) {
           const gambarTeks = async (txt, diAtas) => {
             if (!txt) return;
             txt = txt.toUpperCase();
-            const ukuran = txt.length > 20 ? 'SANS_32' : 'SANS-64';
+            const ukuran = txt.length > 20 ? 'SANS_32' : 'SANS_64';
             const putih = await jimp.loadFont(jimp[`FONT_${ukuran}_WHITE`]);
             const hitam = await jimp.loadFont(jimp[`FONT_${ukuran}_BLACK`]);
             const h = jimp.measureTextHeight(putih, txt,  W);
-            const y = diatas ? 10 : 512 - h - 20;
-            const opsi = { txt: txt, alignmentX: jimp.HORIZONTAL_ALIGN_CENTER };
+            const y = diAtas ? 10 : 512 - h - 20;
+            const opsi = { text: txt, alignmentX: jimp.HORIZONTAL_ALIGN_CENTER };
             const R = 4;
             for (let dx = -R; dx <= R; dx++) {
               for (let dy = -R; dy <= R; dy++) {
@@ -768,7 +765,7 @@ async function Hc(hc, m, db) {
             for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) {
               img.print(putih, 16 + dx, y + dy, opsi, W) }
             };
-            await gambarTexs(atasRaw, true);
+            await gambarTeks(atasRaw, true);
             await gambarTeks(bawahRaw, false);
             const memeBuffer = await img.getBufferAsync(jimp.MIME_PNG);
             stickerFile = await writeExif(memeBuffer, { packname: teks1, author: teks2 });
@@ -780,8 +777,8 @@ async function Hc(hc, m, db) {
             if (fs.existsSync(media)) fs.unlinkSync(media);
             if (stickerFile && fs.existsSync(stickerFile)) fs.unlinkSync(stickerFile);
           }
-        }
-        break
+      }
+      break
       case 'readviewonce': case 'readviewone': case 'rvo': {
         if (!isQuoted) return reply(settings.mess.qud);
         try {
