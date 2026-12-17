@@ -108,6 +108,7 @@ pkg update && pkg upgrade
 	pkg install ffmpeg
 	pkg install imagemagick
 	pkg install python ffmpeg
+	pkg install yt-dlp ffmpeg
 	pkg install yt-dlp ffmpeg python
 ```
 
