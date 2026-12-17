@@ -762,7 +762,7 @@ async function Hc(hc, m, db) {
                 if (dx * dx + dy * dy <= R * R) img.print(hitam, 16 + dx, y + dy, opsi, W);
               }
             }
-            for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1][1,1],[-1,-1],[1,-1],[-1,1]]) {
+            for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
               img.print(putih, 16 + dx, y + dy, opsi, W) }
             };
             await gambarTeks(atasRaw, true);
