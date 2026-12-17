@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 
 const settings = {
-  ownerNumber: ['6285828708258'], // Ganti dengan nomor wa mu di sini
+  ownerNumber: ['6285823709413'], // Ganti dengan nomor wa mu di sini
   author: 'Heart candy',
   botName: ['Hc-bot-master_v2'],
   packname: 'ponyndo',
@@ -37,7 +37,7 @@ const settings = {
   ],
 }
 
-settings.browserMode = 'android'
+settings.browserMode = 'android' // Ubah ke web saat pertama kali login. setelah login ubah kembali mejadi android supaya fitur.rvo bisa digunakan.
 
 // Daftar command yang premium
 settings.premiumCommands = [

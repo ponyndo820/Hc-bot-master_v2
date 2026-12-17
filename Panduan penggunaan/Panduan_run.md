@@ -15,8 +15,8 @@ Bot WhatsApp berbasis Baileys (multi device) dengan tema MLP. Panduan ini merang
 - Satu nomor WhatsApp untuk bot (login memakai **pairing code dan qr code**)
 
 - di settings.js ubah kode ini untuk mengunakan pairing qr code 
-- pairing_code: true, ubah menjadi false
-- pairing_code: false,
+  pairing_code: true, ubah menjadi false
+  pairing_code: false,
 - jika pairing qr code mengalami error maka ganti mejadi true saja supaya bisa mengunakan pairing code saja
 
 ## 2. Structure Project
@@ -58,8 +58,8 @@ Bot WhatsApp berbasis Baileys (multi device) dengan tema MLP. Panduan ini merang
 │   ├── ytdlp-opts.js    Opsi yt-dlp, cookies dan pembaruan yt-dlp
 │   └── ytmp4.js         unduh video YouTube
 ├── Panduan penggunaan
-│   ├── Claude.md
-│   └── Panduanrun.md
+│   ├── Claude.md        Untuk ai bukan untuk manusia 
+│   └── Panduanrun.md    Panduan run
 ├── scrape
 │   ├── doaharian.json
 │   ├── quotes.json
@@ -82,7 +82,7 @@ Bot WhatsApp berbasis Baileys (multi device) dengan tema MLP. Panduan ini merang
 ├── index.js             Koneksi WhatsApp, event, interval otomatis
 ├── LICENSE              Lisensi script 
 ├── main.js              Pembungkus: me-restart bot otomatis bila crash
-├── package.json
+├── package.json         Modul dan dependencies yang di butuhkan bot
 ├── Procfile
 ├── README.md
 ├── settings.js          Pengaturan bot
@@ -95,7 +95,7 @@ Bot WhatsApp berbasis Baileys (multi device) dengan tema MLP. Panduan ini merang
 
 ## 3. Instalasi di Termux (Android)
 
-Sebaiknya pasang Termux dari **F-Droid** (bukan Play Store).
+Sebaiknya pasang Termux dari **F-Droid** dan **Github** (bukan di Play Store).
 
 ### 3.1 Pasang paket
 
@@ -125,8 +125,6 @@ Buka `settings.js` dan ubah minimal:
 
 ```js
 ownerNumber: ['628xxxxxxxxxx'],   // nomor owner, tanpa tanda +
-botName: ['Hc-bot'],
-prefix: ['+', ',', '.', '!'],
 tempatDB: 'database.json',        // nama file database (JSON) di folder database/
 apikey: '', // Taruh api key dari penyedia di sini
 endpoint: '', // contoh url api key: 'https://api.penyedia.com'

@@ -722,13 +722,13 @@ async function Hc(hc, m, db) {
         if (fs.existsSync(stickerFile)) fs.unlinkSync(stickerFile);
       }
       break
-      case 'smeme': case 'stickmeme': case 'stickermeme': {
+      case 'smeme': case 'stickermeme': case 'stickermeme': {
         const usage = `Isi command seperti ini:\n${prefix + command} atas | bawah\n\nContoh:\n${prefix + command} Halo | apa kabar`;
         const parts = text.split('|').map(v => v.trim());
         const atasRaw = parts[0] || '';
         const bawahRaw = parts[1] || '';
         if (!atasRaw && !bawahRaw) return reply(usage);
-        if (!/image|webp/.test(mime)) return reply(`Kirim/reply image/sticker dengan caption:\n${prefix + command} atas | bawah`);
+        if (!/image/.test(mime)) return reply(`Kirim/reply gambar dengan caption:\n${prefix + command} atas | bawah `);
         await react('⏳');
         const targetMsg = isQuoted ? { key: m.key, message: quoted } : m;
         const teks1 = parts[2] || packname;
@@ -741,25 +741,47 @@ async function Hc(hc, m, db) {
         const atas = memeText(atasRaw);
         const bawah = memeText(bawahRaw);
         fs.mkdirSync('./database/temp', { recursive: true });
-        const media = path.join('./database/temp', `smeme_${Date.now()}.jpg`);
+        const media = path.join('./database/temp', ` smeme_${Date.now()}.jpg`);
         let stickerFile;
         try {
           const mediaBuffer = await downloadMediaMessage(targetMsg, 'buffer', {});
           fs.writeFileSync(media, mediaBuffer);
-          const mem = await UguuSe(media);
-          const smeme = `https://api.memegen.link/images/custom/${atas}/${bawah}.png?background=${encodeURIComponent(mem.url)}`;
-          const memeBuffer = await getBuffer(smeme);
-          stickerFile = await writeExif(memeBuffer, { packname: teks1, author: teks2 });
-          await hc.sendMessage(from, { sticker: { url: stickerFile } }, { quoted: m });
-        } catch (e) {
-          console.log(e);
-          reply(settings.mess.fil);
-        } finally {
-          if (fs.existsSync(media)) fs.unlinkSync(media);
-          if (stickerFile && fs.existsSync(stickerFile)) fs.unlinkSync(stickerFile);
+          const { default: jimp } = await import('jimp');
+          const img = await jimp.read(media);
+          img.cover(512, 512);
+          const W = 480;
+          const gambarTeks = async (txt, diAtas) => {
+            if (!txt) return;
+            txt = txt.toUpperCase();
+            const ukuran = txt.length > 20 ? 'SANS_32' : 'SANS-64';
+            const putih = await jimp.loadFont(jimp[`FONT_${ukuran}_WHITE`]);
+            const hitam = await jimp.loadFont(jimp[`FONT_${ukuran}_BLACK`]);
+            const h = jimp.measureTextHeight(putih, txt,  W);
+            const y = diatas ? 10 : 512 - h - 20;
+            const opsi = { txt: txt, alignmentX: jimp.HORIZONTAL_ALIGN_CENTER };
+            const R = 4;
+            for (let dx = -R; dx <= R; dx++) {
+              for (let dy = -R; dy <= R; dy++) {
+                if (dx * dx + dy * dy <= R * R) img.print(hitam, 16 + dx, y + dy, opsi, W);
+              }
+            }
+            for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]) {
+              img.print(putih, 16 + dx, y + dy, opsi, W) }
+            };
+            await gambarTexs(atasRaw, true);
+            await gambarTeks(bawahRaw, false);
+            const memeBuffer = await img.getBufferAsync(jimp.MIME_PNG);
+            stickerFile = await writeExif(memeBuffer, { packname: teks1, author: teks2 });
+            await hc.sendMessage(from, { sticker: { url: stickerFile } }, { quoted: m });
+          } catch (e) {
+            console.log(e);
+            reply(settings.mess.fil);
+          } finally {
+            if (fs.existsSync(media)) fs.unlinkSync(media);
+            if (stickerFile && fs.existsSync(stickerFile)) fs.unlinkSync(stickerFile);
+          }
         }
-      }
-      break
+        break
       case 'readviewonce': case 'readviewone': case 'rvo': {
         if (!isQuoted) return reply(settings.mess.qud);
         try {
@@ -1516,7 +1538,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         
       }
       break
-      case 'bug': {
+      /*case 'bug': {
         if (!isCreator) return reply('bug')
         const rawInput = typeof args !== "undefined" && Array.isArray(args) && args.length ? args.join(" ") : typeof text !==
         "undefined" ? text : m?.text || "";
@@ -1578,7 +1600,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
           } 
         }
       }
-        break
+        break*/
       
       // Waifu Menu
       case 'randomwaifu': case 'waifu': {

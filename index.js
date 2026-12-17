@@ -131,12 +131,17 @@ async function startHcbot() {
   }
   
   let BrowsersId = ['Mac OS', 'Chrome', '10.15.7'];
-  if (settings.browserMode === 'android') {
-    if (typeof Browsers?.android  === 'function') {
+  const sudahPairing = !!state.creds.registered;
+  const modeAktif = sudahPairing ? settings.browserMode : 'web';
+  if (!sudahPairing) {
+    console.log(chalk.yellow('[SYSTEM] Belum pairing, identitas perangkat: web'));
+  }
+  if (modeAktif === 'android') {
+    if (typeof Browsers?.android === 'function') {
       BrowsersId = Browsers.android('13');
-    console.log(chalk.red('[VO] Identitas perangkat: Android companion (eksperimental)'));
+      console.log(chalk.red('[VO] Identitas perangkat: Android companion (eksperimental)'));
     } else {
-      console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys@7.0.0-rc14'));
+      console.log(chalk.red('[VO] Browsers.android tidak ada di versi Baileys ini, memakai identitas web. Update: npm i @whiskeysockets/baileys#7.0.0-rc14'));
     }
   }
   const hcOptions = {
