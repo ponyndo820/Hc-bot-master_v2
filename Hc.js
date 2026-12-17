@@ -725,7 +725,7 @@ async function Hc(hc, m, db) {
         const atasRaw = parts[0] || '';
         const bawahRaw = parts[1] || '';
         if (!atasRaw && !bawahRaw) return reply(usage);
-        if (!/image/.test(mime)) return reply(`Kirim/reply gambar dengan caption:\n${prefix + command} atas | bawah `);
+        if (!/image|webp/.test(mime)) return reply(`Kirim/reply image/stiker dengan caption:\n${prefix + command} atas | bawah `);
         await react('⏳');
         const targetMsg = isQuoted ? { key: m.key, message: quoted } : m;
         const teks1 = parts[2] || packname;
@@ -740,11 +740,16 @@ async function Hc(hc, m, db) {
         fs.mkdirSync('./database/temp', { recursive: true });
         const media = path.join('./database/temp', `smeme_${Date.now()}.jpg`);
         let stickerFile;
+        let sumber = media;
         try {
           const mediaBuffer = await downloadMediaMessage(targetMsg, 'buffer', {});
           fs.writeFileSync(media, mediaBuffer);
-          const { default: jimp } = await import('jimp');
-          const img = await jimp.read(media);
+          if (mediaBuffer.subarray(8, 12).toString() === 'WEBP') {
+            const { execFileSync } = await import('child_process');
+            sumber = media.replace('.jpg', '.png');
+            execFileSync('ffmpeg', ['-y', '-i', media, '-frames:v', '1', sumber], { stdio: 'ignore' }); }
+            const { default: jimp } = await import('jimp');
+            const img = await jimp.read(sumber);
           img.cover(512, 512);
           const W = 480;
           const gambarTeks = async (txt, diAtas) => {
@@ -762,7 +767,7 @@ async function Hc(hc, m, db) {
                 if (dx * dx + dy * dy <= R * R) img.print(hitam, 16 + dx, y + dy, opsi, W);
               }
             }
-            for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]]) {
+            for (const [dx, dy] of [[0,0],[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1],[2,0],[-2,0],[0,2],[0,-2]]) {
               img.print(putih, 16 + dx, y + dy, opsi, W) }
             };
             await gambarTeks(atasRaw, true);
