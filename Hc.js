@@ -750,13 +750,13 @@ async function Hc(hc, m, db) {
           const gambarTeks = async (txt, diAtas) => {
             if (!txt) return;
             txt = txt.toUpperCase();
-            const ukuran = txt.length > 20 ? 'SANS_32' : 'SANS_64';
+            const ukuran = txt.length <= 8 ? 'SANS_128' : txt.length <= 24 ? 'SANS_64' : 'SANS_32';
             const putih = await jimp.loadFont(jimp[`FONT_${ukuran}_WHITE`]);
             const hitam = await jimp.loadFont(jimp[`FONT_${ukuran}_BLACK`]);
             const h = jimp.measureTextHeight(putih, txt,  W);
             const y = diAtas ? 10 : 512 - h - 20;
             const opsi = { text: txt, alignmentX: jimp.HORIZONTAL_ALIGN_CENTER };
-            const R = 4;
+            const R = ukuran === 'SANS_128' ? 6 : 4;
             for (let dx = -R; dx <= R; dx++) {
               for (let dy = -R; dy <= R; dy++) {
                 if (dx * dx + dy * dy <= R * R) img.print(hitam, 16 + dx, y + dy, opsi, W);
