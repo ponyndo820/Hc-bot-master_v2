@@ -47,7 +47,7 @@ export async function desaCommand({ hc, m, from, args = [], prefix = '.', reply,
   try {
     const a = args.map((x) => String(x).toLowerCase());
     if (['help', 'bantuan', '?'].includes(a[0])) {
-      return await reply(`*DESA PONY*\n\n${prefix}desa  → main langsung di chat\n${prefix}desa link  → kirim link website\n\nGerakkan poni dengan joystick. Pemain satu chat masuk ruang yang sama. Kalau tampil "versi WhatsApp tidak mendukung", pakai ${prefix}desa link.`);
+      return await reply(`*DESA PONY*\n\n${prefix}desa  → main langsung di chat\n${prefix}desa link  → kirim link website\n\nKontrol: geser jari di layar (joystick muncul di mana saja) atau ketuk peta agar poni berjalan ke sana. Tombol 💬 untuk pesan cepat tanpa keyboard. Pemain satu chat masuk ruang yang sama. Kalau tampil "versi WhatsApp tidak mendukung", pakai ${prefix}desa link.`);
     }
     
     const sisa = (lastUse.get(from) || 0) + CFG.jedaMs - Date.now();
