@@ -20,6 +20,8 @@ import { GoogleGenerativeAI } from "@google/generative-ai";
 import { exec, execFile, spawn, execSync } from 'child_process';
 import { getContentType, downloadMediaMessage, generateWAMessageFromContent, proto } from '@whiskeysockets/baileys';
 
+caturCFG.sender = senderRichHtml;
+
 const require = createRequire(import.meta.url);
 const AFK_IGNORED_TYPES = new Set(['protocolMessage', 'senderKeyDistributionMessage', 'messageContextInfo', 'reactionMessage', 'encReactionMessage', 'pollUpdateMessage', 'keepInChatMessage', 'editedMessage']);
 const KNOWN_COMMANDS = new Set(
@@ -33,29 +35,34 @@ import { ytMp4 } from './lib/ytmp4.js';
 import { removeBg } from './lib/removebg.js';
 // import { fakeMedia } from './lib/☕🗿/hhhh.js';
 import { fishtCommand } from './game/fisht.js';
+import { desaCommand } from './game/desapony.js';
 import { sendAudioSticker } from './lib/saudio.js';
 import thumbnailUrl from './scrape/thumbnail.js';
 import { welcomeCommand } from './lib/welcome.js';
+import { senderRichHtml } from './game/richhtml.js';
 import { UguuSe, webp2mp4File } from './lib/uploader.js';
-import { GroupUpdate, LoadDataBase } from './src/message.js';
 import { askGemini, isTransientAIError } from './lib/gemini.js';
+import { GroupUpdate, LoadDataBase } from './src/message.js';
 import { antibotGuard, antibotCommand } from './lib/antibot.js';
 import { antilinkGuard, antilinkCommand } from './lib/antilink.js';
+import { caturCommand, CFG as caturCFG } from './game/catur.js';
 import { banchatGuard, banchatCommand } from './lib/banchat.js';
 import { startJadibot, isJadibotActive, stopJadibot } from './lib/jadibot.js';
 import { makeQrPng, MAX_BYTES as QR_MAX_BYTES } from './lib/toqr.js';
-import { parseAllowedUrl, DOMAINS, isOwnerMsg, senderIdentities, userPart } from './lib/security.js';
-import { getViewOnce, toSendContent, hasMediaKey, isViewOnceStub } from './lib/viewonce.js';
 import { writeExif, toAudio, toPTT, toPTV, toVideo } from './lib/converter.js';
 import { antiSpam, antispamCommand, getBotSet } from './src/antispam.js';
 import { getSavenowKey, setSavenowKey, savenowToFile } from './lib/savenow.js';
 import { tictactoeCommand, tictactoeMove, isTictactoeMove } from './game/tictactoe-bot.js';
-import { normalizeNumber, findPremium, addPremium, delPremium, listPremium, applyToUsers, revokeFromUsers, userIsPremium, fmtUntil, premiumInfoText } from './lib/premium.js';
+import { getViewOnce, toSendContent, hasMediaKey, isViewOnceStub } from './lib/viewonce.js';
+import { parseAllowedUrl, DOMAINS, isOwnerMsg, senderIdentities, userPart } from './lib/security.js';
 import { extractSpotifyUrl, normalizeSpotifyUrl, downloadSpotifyTrack, MAX_AUDIO_BYTES } from './lib/spotify.js';
-import { ytdlpBaseOptions, getYtdlp, youtubeErrorMessage, saveYoutubeCookies, updateYtdlp, isYoutubeBotBlock } from './lib/ytdlp-opts.js';
 import { cmdAdd, cmdAddHit, addExpired, getPosition, getExpired, getStatus, getAllExpired, checkExpired } from './src/database.js';
 import { getRandomImage, getRandomWaifu, searchWaifu, getBuffer, pickRandom, runtime, sleep, clockString } from './lib/function.js';
+import { ytdlpBaseOptions, getYtdlp, youtubeErrorMessage, saveYoutubeCookies, updateYtdlp, isYoutubeBotBlock } from './lib/ytdlp-opts.js';
+import { normalizeNumber, findPremium, addPremium, delPremium, listPremium, applyToUsers, revokeFromUsers, userIsPremium, fmtUntil, premiumInfoText } from './lib/premium.js';
 import { getDatabaseInfo, sendBackup, getAutoBackupState, setAutoBackup, disableAutoBackup, getSessionInfo, archiveSession, deleteMainSession, deleteJadibotFolder, cleanJunk, fmtBytes, JADIBOT_DIR } from './lib/maintenance.js';
+
+caturCFG.sender = senderRichHtml;
 
 async function Hc(hc, m, db) {
   try {
@@ -2077,6 +2084,16 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         }
       }
       break
+      case 'catur': case 'chess': {
+        await react('♟️')
+        await caturCommand({ hc, m, from, args, prefix, reply, settings, isCreator });
+      }
+      break
+      case 'desa': case 'desapony': {
+        await react('🦄')
+        await desaCommand({ hc, m, from, args, prefix, reply, isCreator });
+      }
+      break
       
       // Doa Menu
       case 'doatahlil': {
@@ -2175,7 +2192,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
       }
       break
       
-      // Menu Pribadi Jagan tambah kan ke menu
+      // Menu Pribadi Jangan di tambah kan ke menu
       case 'hidetagpv': case 'htpv': {
         if (!isCreator) return reply(settings.mess.owr);
         if (isGroup) return reply('⚠️ Perintah ini dipakai di chat pribadi.');
