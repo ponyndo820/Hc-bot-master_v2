@@ -78,7 +78,14 @@ Fitur publik
    antibot strict on   77
    
 Fitur tidak publik
-   -
+   catur               1
+   desapony            2
+   google              3
+   mistral             4
+   grok                5
+   deepseek            6
+   openrouter          7
+   claude              8
    
 Fitur owner tidak publik
    -

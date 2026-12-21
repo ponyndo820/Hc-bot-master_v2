@@ -35,6 +35,7 @@ import { ytMp4 } from './lib/ytmp4.js';
 import { removeBg } from './lib/removebg.js';
 // import { fakeMedia } from './lib/☕🗿/hhhh.js';
 import { fishtCommand } from './game/fisht.js';
+import { askAI, hasAnyAIKey } from './lib/ai.js';
 import { desaCommand } from './game/desapony.js';
 import { sendAudioSticker } from './lib/saudio.js';
 import thumbnailUrl from './scrape/thumbnail.js';
@@ -67,9 +68,7 @@ caturCFG.sender = senderRichHtml;
 async function Hc(hc, m, db) {
   try {
     if (!m.message) return;
-    
     await LoadDataBase(hc, m);
-    
     if (await banchatGuard(hc, m, db, { prefixes: settings.prefix, ownerNumbers: settings.ownerNumber })) return;
     if (await antibotGuard(hc, m, db, { ownerNumbers: settings.ownerNumber, isOwn: isJadibotActive, hcMain: global.hcMain })) return;
     if (await antilinkGuard(hc, m, db, {
@@ -149,12 +148,10 @@ async function Hc(hc, m, db) {
         }
     }
     
-    
     if (!isCmd && !global.activeAutoAI.has(sender) && !(sender in tebakbom) && !isTictactoeMove(from, sender, body)) return;
     if (!body) return;
     
     const command = isCmd ? body.slice(prefix.length).trim().split(/ +/).shift().toLowerCase() : '';
-    
     if (isCmd && settings.secretBackupCmd && command === String(settings.secretBackupCmd).toLowerCase()) {
       const pemilik = m.key.fromMe || isOwnerMsg(m, settings);
       if (!pemilik || hc.isJadibot) return;
@@ -193,9 +190,7 @@ async function Hc(hc, m, db) {
         if (m.key.id?.startsWith('3EB0') || m.key.id?.startsWith('BAE5') || text.startsWith('❌') || text.startsWith('✅')) return;
         if (text) {
             try {
-              const apiKey = settings.APIKeys;
-                
-                if (!apiKey || apiKey === 'YOUR_API_KEY') {
+                if (!hasAnyAIKey(settings)) {
                     return reply(`⚠️ API Key Gemini belum diatur!\nSilakan atur menggunakan perintah:\n*${prefix}setgemini <YOUR_API_KEY>*`);
                 }
                 
@@ -233,7 +228,6 @@ async function Hc(hc, m, db) {
       db.users = db.users || {};
       db.users[sender] = db.users[sender] || {};
       let user = db.users[sender];
-      
       if (typeof user.limit !== 'number' || isNaN(user.limit)) {
         user.limit = settings.limit?.free || 15;
       }
@@ -434,11 +428,10 @@ async function Hc(hc, m, db) {
       break
       case 'anticall': case 'delanticall': {
         if (!m.key.fromMe && !isRealOwner) return reply(settings.mess.owr);
-        
         db.anticall = db.anticall || {};
         db.anticall[botNumber] = command === 'anticall';
         
-        reply(command === 'anticall'? 'Fitur Anti-Call berhasil *diaktifkan*. Bot akan menolak panggilan secara otomatis.' : 'Fitur Anti-Call berhasil *dimatikan*. Bot dapat menerima panggilan lagi.');
+        await reply(command === 'anticall'? 'Fitur Anti-Call berhasil *diaktifkan*. Bot akan menolak panggilan secara otomatis.' : 'Fitur Anti-Call berhasil *dimatikan*. Bot dapat menerima panggilan lagi.');
       }
       break
       case 'setsavenow': case 'setsavenowkey': {
@@ -1612,7 +1605,7 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         break*/
       
       // Waifu Menu
-      case 'randomwaifu': case 'waifu': {
+      case 'randomwaifu': case 'waifu': case 'neko': {
         await react('⏳');
         try {
           const imageBuffer = await getRandomWaifu();
@@ -2019,37 +2012,26 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         reply('❌ Mode Auto AI dimatikan.');
       }
       break
-      case 'ai': case 'gemini': case 'google': case 'bard': case 'ia': {
-        if (!text) return reply(`Mau tanya apa?\nContoh: *${prefix + command} Bagaimana cuaca hari ini?*`);
-        await react('⏳');
+      case 'ai': case 'gemini': case 'google': case 'bard': case 'ia': case 'chatgpt': case'openrouter': case 'mistral': case 'deepseek': case 'grok': case 'claude': { 
+        if (!text) return reply(`Mau tanya apa sayang?\nContoh: *${prefix + command} Bagaimana cuaca hari ini?*`);
+        react('💬').catch(() => {});
         try {
-          const apiKey = settings.APIKeys;
-          
-          if (!apiKey || apiKey === 'YOUR_API_KEY') {
+          if (!hasAnyAIKey(settings)) {
             return reply('⚠️ Fitur AI belum bisa digunakan karena API Key belum diatur oleh Owner!');
-            
           }
-          
-          const { text: aiText } = await askGemini(apiKey, text, {
-            models: settings.geminiModels,
-            onRetry: ({ model, attempt, status, wait }) =>
-              console.log(chalk.yellow(`[AI] ${model} error ${status ?? 'jaringan'}, coba lagi #${attempt} dalam ${wait}ms`)),
-          });
+          const { text: aiText } = await askAI(settings, text);
           await reply(aiText);
-          
         } catch (err) {
-          console.error("Error dari Gemini API (AI):", err);
+          console.error("Error dari API (AI):", err);
           if (err.status === 429 || err.message?.includes('429') || err.message?.includes('Quota exceeded')) {
-            return await reply('⚠️ Limit penggunaan AI sedang habis atau mencapai batas harian. Silakan coba lagi nanti atau ganti API Key!');
-            
+            return await reply('⚠️ Limit penggunaan AI sedang habis atau mencapai batas harian. Silahkan coba lagi nanti atau ganti API Key!');
           }
           if (isTransientAIError(err)) {
-            return await reply('⚠️ Server AI Google lagi sibuk (high demand). Sudah dicoba ulang otomatis tapi masih penuh. Coba lagi beberapa menit lagi ya!');
+            return await reply('⚠️ Semua server AI lagi sibuk. Sudah dicoba ulang otomatis tapi masih penuh. Coba lagi beberapa menit lagi ya sayang!');
           }
+          await react('❌')
           await reply('❌ Error: Terjadi kesalahan saat memproses permintaan AI.');
-          
         }
-        
       }
       break
       
@@ -2084,12 +2066,12 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         }
       }
       break
-      case 'catur': case 'chess': {
+      case 'catur': case 'chess': case 'catur2d': {
         await react('♟️')
         await caturCommand({ hc, m, from, args, prefix, reply, settings, isCreator });
       }
       break
-      case 'desa': case 'desapony': {
+      case 'desa': case 'desapony': case 'desapony2': {
         await react('🦄')
         await desaCommand({ hc, m, from, args, prefix, reply, isCreator });
       }
@@ -2155,7 +2137,6 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
         await reply(hasil.text);
       }
       break
-      
       case 'antispam': {
         if (!isCreator) return reply(settings.mess.owr);
         const hasil = await antispamCommand({ db, botNumber, args, prefix });
@@ -2554,7 +2535,11 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 *━━━━━━━━━━━━━━━━━━━━*
 ╭──❍ *AI*
 │${setv} ${prefix}autoai
+│${setv} ${prefix}delautoai
 │${setv} ${prefix}ai (query)
+│${setv} ${prefix}mistral (query)
+│${setv} ${prefix}deepseek (query)
+│${setv} ${prefix}openrouter (query)
 ╰────❍`)
       }
       break
@@ -2577,8 +2562,10 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 *━━━━━━━━━━━━━━━━━━━━*
 ╭──❍ *GAME*
 │${setv} ${prefix}fisht
+│${setv} ${prefix}catur2d
 │${setv} ${prefix}tictactoe
 │${setv} ${prefix}tebakbom
+│${setv} ${prefix}desapony2d
 ╰────❍`)
       }
       break
@@ -2667,7 +2654,11 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 ╰┬──❍
 ╭┴─❍ *AI*
 │${setv} ${prefix}autoai
+│${setv} ${prefix}delautoai
 │${setv} ${prefix}ai (query)
+│${setv} ${prefix}mistral (query)
+│${setv} ${prefix}deepseek (query)
+│${setv} ${prefix}openrouter (query)
 ╰┬──❍
 ╭┴─❍ *ANIME*
 │${setv} ${prefix}waifu
@@ -2684,8 +2675,10 @@ _CPU Core(s) Usage (${cpus.length} Core CPU)_${cpus.map((cpu, i) => `${i + 1}. $
 ╰┬───❍
 ╭┴─❍ *GAME*
 │${setv} ${prefix}fisht
-│${setv} ${prefix}tebakbom
+│${setv} ${prefix}catur2d
 │${setv} ${prefix}tictactoe
+│${setv} ${prefix}tebakbom
+│${setv} ${prefix}desapony2d
 ╰┬───❍
 ╭┴─❍ *Doa*
 │${setv} ${prefix}doatahlil

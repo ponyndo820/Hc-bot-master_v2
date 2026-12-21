@@ -71,6 +71,17 @@ settings.APIs = {
 }
 
 settings.APIKeys = 'YOUR_API_KEY';
+settings.aiKeys = {
+  openai: '',     // ChatGPT: platform.openai.com
+  claude: '',     // Claude: console.anthropic.com
+  grok: '',       // Grok: console.x.ai
+  deepseek: '',   // platform.deepseek.com
+  mistral: '',    // console.mistral.ai
+  openrouter: '', // openrouter.ai (satu key untuk banyak model)
+};
+settings.aiOrder = ['gemini', 'openai', 'claude', 'grok', 'deepseek', 'mistral', 'openrouter'];
+settings.aiHedgeMs = 8000;    // lebih dari 8 detik: cadangan ikut dipanggil
+settings.aiTimeoutMs = 20000; // batas tunggu per penyedia
 
 settings.limit = {
   free: 15,
