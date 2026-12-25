@@ -830,18 +830,17 @@ async function Hc(hc, m, db) {
       }
       break
       case 'brat': {
-        if (!text) return reply(`Teksnya mana?\nContoh: *${prefix}brat halo semua*`);
+        if (!text) return reply(`Teksnya mana ?\nConton: *${prefix}brat Hey, beliau*`);
         await react('⏳');
         try {
-          const media = await getBuffer(`https://api.siputzx.my.id/api/m/brat?text=${encodeURIComponent(text)}`);
+          const media = await getBuffer(`https://api.siputzx.my.id/api/m/brat?text=${encodeURLComponent(text)}`);
           const stickerFile = await writeExif(media, { packname: packname, author: author });
-          
-          await hc.sendMessage(from, { sticker: { url: stickerFile } }, { quoted: m });
-        
+          await hc.sendMessage(from, { sticker: { url: stickerFile }},{ quoted: m });
           if (fs.existsSync(stickerFile)) fs.unlinkSync(stickerFile);
         } catch (err) {
           console.error(err);
-          await reply('Terjadi kesalahan saat memproses stiker brat❗');
+          await react('❌');
+          await reply('Terjadi kesalahan saat memproses stiker brat ❗');
         }
       }
       break

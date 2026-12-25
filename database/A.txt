@@ -6,86 +6,87 @@ Fitur publik
    afk                 5
    rvo                 6
    ping                7
-   tovn                8
-   brat                9
-   draw                10
-   toqr                11
-   smeme               12
-   tourl               13
-   fisht               14
-   toptv               15
-   ytmp4               16
-   limit               17
-   ytmp3               18
+   grok                8
+   tovn                9
+   brat                10
+   draw                11
+   toqr                12
+   catur               13
+   smeme               14
+   tourl               15
+   fisht               16
+   toptv               17
+   ytmp4               18
    limit               19
-   tagme               20
-   ssweb               21
-   togif               22
-   tomp3               23
-   tagall              24
-   autoai              25
-   donasi              26
-   quotes              27
-   saudio              28
-   goodbye             29
-   welcome             30 
-   sticker             31
-   version             32
-   session             33
-   request             34
-   sticker             35
-   jadibot             36
-   antibot             37
-   toimage             38
-   toaudio             39
-   banchat             40
-   premium             41
-   buylimit            42
-   tebakbom            43
-   speedtes            44
-   shutdown            45
-   ytsearch            46
-   antilink            47
-   removebg            48
-   unbanchat           49
-   cariwaifu           50
-   doatahlil           51
-   doaharian           52
-   tictactoe           53
-   totalfitur          54
-   setsavenow          55
-   autobackup          56
-   getsession          57
-   setgoodbye          58
-   setwelcome          59
-   delpremium          60
-   randompony          61
-   listpremium         62
-   delanticall         63
-   randomwaifu         64
-   antibot add         65
-   antibot del         66
-   antibot list        67
-   antibot cek         68
-   updateytdlp         69
-   randomimage         70
-   antibot add         71
-   deletesampah        72
-   setytcookies        73
-   quotesislami        74
-   deletesession       75
-   setapikeygemini     76
-   antibot strict on   77
+   ytmp3               20
+   limit               21
+   tagme               22
+   ssweb               23
+   togif               24
+   tomp3               25
+   tagall              26
+   autoai              27
+   donasi              28
+   quotes              29
+   saudio              30
+   claude              31
+   google              32
+   goodbye             33
+   mistral             34
+   welcome             35 
+   sticker             36
+   version             37
+   session             38
+   request             39
+   sticker             40
+   jadibot             41
+   antibot             42
+   toimage             43
+   toaudio             44
+   banchat             45
+   premium             46
+   deepseek            47
+   desapony            48
+   buylimit            49
+   tebakbom            50
+   speedtes            51
+   shutdown            52
+   ytsearch            53
+   antilink            54
+   removebg            55
+   unbanchat           56
+   cariwaifu           57
+   doatahlil           58
+   doaharian           59
+   tictactoe           60
+   openrouter          61
+   totalfitur          62
+   setsavenow          63
+   autobackup          64
+   getsession          65
+   setgoodbye          66
+   setwelcome          67
+   delpremium          68
+   randompony          69
+   listpremium         70
+   delanticall         71
+   randomwaifu         72
+   antibot add         73
+   antibot del         74
+   antibot list        75
+   antibot cek         76
+   updateytdlp         77
+   randomimage         78
+   antibot add         79
+   deletesampah        80
+   setytcookies        81
+   quotesislami        82
+   deletesession       83
+   setapikeygemini     84
+   antibot strict on   85
    
 Fitur tidak publik
-   catur               1
-   desapony            2
-   google              3
-   mistral             4
-   grok                5
-   deepseek            6
-   openrouter          7
-   claude              8
+   -
    
 Fitur owner tidak publik
    -
@@ -93,12 +94,12 @@ Fitur owner tidak publik
    
 
 logo: Hc
-Version: 2.1.3
+Version: 2.1.4
 npm Version: 2.1.4
 Creator: Heart candy
 Author: Muhamad Febrian
 Branding name: ponyndo
-Total fitur publik: 77
+Total fitur publik: 85
 Total fitur tidak publik: -
 Total fitur owner tidak publik: -
 Bot name: Hc-bot-master_v2
