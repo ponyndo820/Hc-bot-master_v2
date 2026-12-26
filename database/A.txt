@@ -115,3 +115,5 @@ Bot ini di buat secara ke tidak sengajaan bot ini terinspirasi dari bot naze, ja
 Subscribe channel ku @ponyndo
 
 Copyright ©️ 2026 Heart candy 
+
+Hc-bot-master_v2 = August 8, 2026
