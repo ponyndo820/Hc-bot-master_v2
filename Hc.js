@@ -833,7 +833,7 @@ async function Hc(hc, m, db) {
         if (!text) return reply(`Teksnya mana ?\nConton: *${prefix}brat Hey, beliau*`);
         await react('⏳');
         try {
-          const media = await getBuffer(`https://api.siputzx.my.id/api/m/brat?text=${encodeURLComponent(text)}`);
+          const media = await getBuffer(`https://api.siputzx.my.id/api/m/brat?text=${encodeURIComponent(text)}`);
           const stickerFile = await writeExif(media, { packname: packname, author: author });
           await hc.sendMessage(from, { sticker: { url: stickerFile }},{ quoted: m });
           if (fs.existsSync(stickerFile)) fs.unlinkSync(stickerFile);
