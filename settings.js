@@ -41,8 +41,7 @@ settings.browserMode = 'android' // Ubah ke web saat pertama kali login. setelah
 
 // Daftar command yang premium
 settings.premiumCommands = [
-  'ai','gemini','google','bard','ia','bug','removebg'
-];
+  'ai','gemini','google','bard','ia','bug','removebg','cai','autoai','chatai','roomai','rmbg','chatgpt','openrouter','mistral','deepseek','grok','claude'
 
 settings.my = {
 	yt: 'https://youtube.com/@ponyndo?si=k9PQEkINzEREkE6p',
